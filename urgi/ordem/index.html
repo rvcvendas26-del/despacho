@@ -41,38 +41,52 @@ canvas{width:100%;height:150px;border:1.5px solid #8b93a8;border-radius:14px;tou
 .lk{border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--ac);padding:12px 0;min-height:44px;cursor:pointer;text-decoration:underline}
 .btn+.btn,.btn+label.btn{margin-top:10px}.alerta{border:2px solid #b42318}.alerta h2{color:#b42318}.fts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.fts img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label.btn{margin:0}label.btn:focus-within{outline:3px solid var(--sig)}
-</style>
+.ph{display:flex;gap:14px;align-items:center;border:1.5px solid #8b93a8;border-radius:14px;padding:12px;margin-top:10px;cursor:pointer;min-height:76px}.ph img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#e8ecf7;flex:none}.ph b{display:block;font-size:15px}.ph span span{font-size:13px;color:var(--mut)}.ph.ok{border-color:var(--ok)}.ph:focus-within{outline:3px solid var(--sig)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo>*{min-width:0}</style>
 </head>
 <body>
 <header><div class="logo">URGI<i>.</i></div><span id="cod"></span></header>
 <main id="app"><p class="sub">Carregando...</p></main>
 <script>
 const SB='https://fwpqsegxjxmulfvizliq.supabase.co',KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE',WA='5511918313755';
-const T=new URLSearchParams(location.search).get('t')||'',app=document.querySelector('#app');
+const QP=new URLSearchParams(location.search),T=QP.get('t')||'',app=document.querySelector('#app');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>v==null?'A combinar':'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const rpc=async(f,b)=>{const r=await fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error('falha');return r.json()};
 const acao=(a,p={})=>rpc('urgi_ordem_acao',{p_token:T,p_acao:a,p}).catch(()=>({ok:false,erro:'Sem conexão. Tente de novo.'}));
+const pagar=b=>fetch(SB+'/functions/v1/urgi-pagar',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({t:T,...b})}).then(r=>r.json());
 const zap=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 const dh=x=>new Date(x).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}),dd=x=>new Date(x+'T12:00').toLocaleDateString('pt-BR');
-let D=null,last='';
+let D=null,last='';const CAD={};
 function erro(m){const e=$('#err');if(!e)return alert(m);e.textContent=m;e.style.display=m?'block':'none';if(m)e.scrollIntoView({block:'center'})}
 function reduz(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onerror=()=>no();i.onload=()=>{let m=1280,q=.72,o;do{const s=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);o=c.toDataURL('image/jpeg',q);m*=.8;q-=.06}while(o.length>690000&&m>300);URL.revokeObjectURL(u);ok(o)};i.src=u})}
-function probl(x){const a=x.status==='aberta';return `<div class="card ${a?'alerta':''}"><h2>${a?'O cliente informou um problema':x.status==='resolvida'?'Problema resolvido':'Problema em análise'}</h2><p class="tx">${esc(x.descricao)}</p>
+function cobr(x){const k=x.cobranca;if(!k)return '';if(k.fim)return `<div class="card"><h2>Cobrança encerrada</h2><p class="tx">${esc(k.como)}</p></div>`;
+ return `<div class="card alerta"><h2>Cobrança de ${brl(k.valor)}</h2><p class="tx">A URGI pagou o conserto do problema "${esc(x.descricao)}"${k.com?' com '+esc(k.com):''} e está cobrando de você o valor do recibo.</p><p class="tx" style="margin-top:10px"><b>Motivo:</b> ${esc(k.motivo)}</p>
+ <div class="fts">${k.recibos.filter(f=>/^data:image\//.test(f)).map(f=>`<a href="${esc(f)}" download="recibo.jpg"><img src="${esc(f)}" alt="Recibo do conserto"></a>`).join('')}</div>
+ <p class="hint" style="font-size:15px"><b>Prazo: ${dd(k.prazo)}.</b> Quer combinar o pagamento em partes? Fale com a URGI.</p><button class="btn org" style="margin-top:12px" data-pg="${x.id}">Pagar ${brl(k.valor)}</button>
+ ${k.resposta?`<p class="hint">Sua contestação: ${esc(k.resposta)}</p>`:`<label for="cT${x.id}">Não concorda? Conte o motivo</label><textarea id="cT${x.id}" rows="3"></textarea><button class="btn sec" style="margin-top:10px" data-ct="${x.id}">Contestar a cobrança</button>`}</div>`}
+const FT=[['selfie','Selfie','Rosto visível, sem óculos escuros','user'],['documento','Documento, frente','RG ou CNH','environment'],['verso','Documento, verso','O outro lado do mesmo documento','environment'],['comprovante','Comprovante de endereço','Conta de luz, água ou internet. Pode estar no nome de outra pessoa da casa','environment']];
+function cadForm(){return `<p class="hint" style="font-size:15px;margin-bottom:4px"><b>Primeiro serviço com a URGI?</b> Preencha o cadastro uma vez só. Nas próximas ordens, basta CPF e rubrica.</p>
+ <label for="nm">Nome completo</label><input type="text" id="nm" autocomplete="name"><label for="ns">Data de nascimento</label><input type="date" id="ns">
+ <div class="duo"><div><label for="ce">CEP</label><input type="text" id="ce" inputmode="numeric"></div><div><label for="nu">Número</label><input type="text" id="nu"></div></div>
+ <label for="ru">Rua</label><input type="text" id="ru"><div class="duo"><div><label for="ba">Bairro</label><input type="text" id="ba"></div><div><label for="ci">Cidade</label><input type="text" id="ci"></div></div>
+ <label for="px">Chave Pix para receber</label><input type="text" id="px">
+ ${FT.map(f=>`<label class="ph" id="L${f[0]}"><img alt="" id="I${f[0]}"><span><b>${f[1]}</b><span>${f[2]}</span></span><input type="file" accept="image/*" ${f[3]==='user'?'capture="user"':''} data-cad="${f[0]}"></label>`).join('')}`}
+function probl(x){const a=x.status==='aberta';return cobr(x)+`<div class="card ${a?'alerta':''}"><h2>${a?'O cliente informou um problema':x.status==='resolvida'?'Problema resolvido':'Problema em análise'}</h2><p class="tx">${esc(x.descricao)}</p>
  ${x.fotos.length?`<div class="fts">${x.fotos.filter(f=>/^data:image\//.test(f)).map(f=>`<img src="${esc(f)}" alt="Foto do problema">`).join('')}</div>`:''}
  ${a?`<p class="hint" style="font-size:15px"><b>Responda até ${dd(x.prazo)}.</b> Diga quando volta para corrigir ou, se não concorda, conte a sua versão.</p><label for="rD${x.id}">Dia em que você volta</label><input type="date" id="rD${x.id}"><button class="btn" style="margin-top:10px" data-rc="${x.id}">Vou voltar e corrigir</button><label for="rT${x.id}">Não concorda? Conte o que aconteceu</label><textarea id="rT${x.id}" rows="3"></textarea><button class="btn sec" style="margin-top:10px" data-rn="${x.id}">Enviar minha versão</button>`
  :`<p class="hint">${x.volta_em?`Você vai corrigir em ${dd(x.volta_em)}. `:''}${x.resposta?'Sua resposta: '+esc(x.resposta):''}${x.resolucao?'<br>Solução: '+esc(x.resolucao):''}</p>`}</div>`}
 function draw(){const d=D,k=d.conteudo;$('#cod').textContent=k.codigo;
  const fora=['cancelada','recusada','desistiu'].includes(d.status),nome=(k.tecnico||'').split(' ')[0];
- const serv=`<div class="card"><h2>${esc(k.servico)}</h2><p class="tx">${esc(k.descricao||'A confirmar no local')}</p><div class="ln t" style="margin-top:12px"><span>${d.concluiu?'Seu repasse':'Repasse previsto'}</span><b>${brl(d.repasse)}</b></div>${d.repasse_em?`<div class="ln ok"><span>Repasse feito</span><b>${dh(d.repasse_em)}</b></div>`:''}</div>`;
+ const serv=`<div class="card"><h2>${esc(k.servico)}</h2><p class="tx">${esc(k.descricao||'A confirmar no local')}</p><div class="ln t" style="margin-top:12px"><span>${d.concluiu?'Seu repasse':'Repasse previsto'}</span><b>${brl(d.repasse)}</b></div>${d.desconto>0?`<p class="hint">Já com o desconto de ${brl(d.desconto)} combinado na cobrança.</p>`:''}${d.repasse_em?`<div class="ln ok"><span>Repasse feito</span><b>${dh(d.repasse_em)}</b></div>`:''}</div>`;
  const end=[k.endereco,k.bairro,k.cidade].filter(Boolean).join(', '),dest=k.endereco?end:k.lat?k.lat+','+k.lng:end;
  const ps=d.problemas.map(probl).join('');let h,s,b;
  if(fora){h='Esta ordem foi encerrada';s=d.status==='cancelada'?'A URGI cancelou ou passou este serviço para outro técnico.':'Você avisou que não vai atender. Obrigado por responder.';b=''}
  else if(!d.aceitou){h=(nome?esc(nome)+', tem':'Tem')+' um serviço para você';s='Confira e aceite. O endereço completo aparece logo depois.';
   b=serv+`<div class="card"><h2>Onde</h2><p class="tx">${esc([k.bairro,k.cidade].filter(Boolean).join(', '))}</p></div>
   <div class="card"><h2>Condições desta ordem</h2><div class="termo" tabindex="0">${esc(d.termos)}</div>
-  <label class="chk"><input type="checkbox" id="ck"><span>Li e aceito as condições desta ordem de serviço.</span></label>
-  ${d.cadastrado?'':`<label for="nm">Seu nome completo</label><input type="text" id="nm" autocomplete="name">`}
+  ${d.parceria?`<details style="margin-top:12px"><summary style="font-weight:700;min-height:32px">Termo de parceria</summary><p class="termo">${esc(d.parceria)}</p></details>`:''}
+  <label class="chk"><input type="checkbox" id="ck"><span>Li e aceito as condições desta ordem de serviço${d.parceria?' e o termo de parceria':''}.</span></label></div>
+  <div class="card"><h2>${d.cadastrado?'Sua assinatura':'Seu cadastro'}</h2>${d.cadastrado?'':cadForm()}
   <label for="cpf">Seu CPF</label><input type="text" id="cpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off">
   <label>Sua rubrica, com o dedo</label><canvas id="cv" aria-label="Quadro para a rubrica"></canvas><button class="lk" id="lp" type="button">Limpar rubrica</button>
   <button class="btn org" id="ac">Aceitar e ver o endereço</button><div class="err" id="err" role="alert"></div></div>
@@ -95,9 +109,13 @@ function liga(){const d=D;let risco=false;const cv=$('#cv');
   const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   cv.onpointerdown=e=>{on=true;cv.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};cv.onpointermove=e=>{if(on){x.lineTo(...pt(e));x.stroke();risco=true}};cv.onpointerup=cv.onpointercancel=()=>on=false;$('#lp').onclick=tam;
   $('#cpf').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}}
+ document.querySelectorAll('[data-cad]').forEach(i=>i.onchange=async()=>{const k=i.dataset.cad;if(!i.files[0])return;try{CAD[k]=await reduz(i.files[0]);$('#I'+k).src=CAD[k];$('#L'+k).classList.add('ok');erro('')}catch(e){erro('Não deu para abrir essa foto. Tente outra.')}});
+ if($('#ce'))$('#ce').oninput=async()=>{const z=$('#ce').value.replace(/\D/g,'').slice(0,8);$('#ce').value=z.replace(/(\d{5})(\d)/,'$1-$2');if(z.length!==8)return;try{const j=await(await fetch('https://viacep.com.br/ws/'+z+'/json/')).json();if(!j.erro){$('#ru').value=j.logradouro||'';$('#ba').value=j.bairro||'';$('#ci').value=j.localidade||'';document.activeElement===$('#ce')&&$('#nu').focus()}}catch(e){}};
+ document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=async()=>{const v=$('#cT'+b.dataset.ct).value.trim();if(v.length<10)return erro2(b,'Conte por que não concorda.');b.disabled=true;const r=await acao('contestar',{id:+b.dataset.ct,texto:v});if(!r.ok){b.disabled=false;return erro2(b,r.erro)}await load(true);scrollTo(0,0)});
+ document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=async()=>{b.disabled=true;let r;try{r=await pagar({cob:+b.dataset.pg})}catch(e){r={erro:'Sem conexão. Tente de novo.'}}if(r.ok&&/^https:\/\/checkout\.infinitepay\.(io|com\.br)\//.test(r.link))location.href=r.link;else{b.disabled=false;erro2(b,r.erro||'Não deu para abrir o pagamento.')}});
  const vai=async(b,a,p)=>{const t=b.textContent;b.disabled=true;b.textContent='Um momento...';const r=await acao(a,p);if(!r.ok){b.disabled=false;b.textContent=t;erro(r.erro);return false}await load(true);scrollTo(0,0);return true};
- if($('#ac'))$('#ac').onclick=e=>{if(!$('#ck').checked)return erro('Marque que leu e aceita as condições.');if($('#nm')&&!/\S+\s+\S+/.test($('#nm').value.trim()))return erro('Escreva o nome completo.');if($('#cpf').value.replace(/\D/g,'').length!==11)return erro('Escreva o CPF completo.');if(!risco)return erro('Faça a sua rubrica no quadro.');
-  vai(e.target,'aceitar',{versao:d.versao,termo:true,nome:$('#nm')?$('#nm').value:'',cpf:$('#cpf').value,rubrica:cv.toDataURL('image/png'),aparelho:navigator.userAgent})};
+ if($('#ac'))$('#ac').onclick=async e=>{const bt=e.target;if(!$('#ck').checked)return erro('Marque que leu e aceita as condições.');const V=x=>$(x).value.trim();let cad;if($('#nm')){if(!/\S+\s+\S+/.test(V('#nm')))return erro('Escreva o nome completo.');if(!V('#ns'))return erro('Coloque a data de nascimento.');if(!V('#ru')||!V('#nu')||!V('#ba')||!V('#ci'))return erro('Preencha o endereço completo.');if(!V('#px'))return erro('Informe a sua chave Pix.');const f=FT.find(f=>!CAD[f[0]]);if(f)return erro('Falta a foto: '+f[1]+'.');cad={nasc:V('#ns'),cep:V('#ce'),endereco:V('#ru')+', '+V('#nu'),bairro:V('#ba'),cidade:V('#ci'),pix:V('#px'),...CAD}}if($('#cpf').value.replace(/\D/g,'').length!==11)return erro('Escreva o CPF completo.');if(!risco)return erro('Faça a sua rubrica no quadro.');if(cad){bt.disabled=true;bt.textContent='Um momento...';try{const g=async q=>(await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(q+', SP, Brasil'))).json())[0];const l=await g(cad.endereco+', '+cad.bairro+', '+cad.cidade)||await g(cad.bairro+', '+cad.cidade);if(l){cad.lat=+l.lat;cad.lng=+l.lon}}catch(x){}bt.disabled=false;bt.textContent='Aceitar e ver o endereço'}
+  vai(bt,'aceitar',{versao:d.versao,termo:true,nome:$('#nm')?$('#nm').value:'',cad,cpf:$('#cpf').value,rubrica:cv.toDataURL('image/png'),aparelho:navigator.userAgent})};
  if($('#ac2'))$('#ac2').onclick=e=>vai(e.target,'aceitar',{versao:d.versao,aparelho:navigator.userAgent});
  if($('#re'))$('#re').onclick=e=>{const m=prompt('Quer avisar o motivo? É opcional. Toque em OK para confirmar que não vai.','');if(m!==null)vai(e.target,'recusar',{texto:m})};
  if($('#co'))$('#co').onclick=e=>{if(!d.fotos.depois)return erro('Mande pelo menos uma foto do serviço pronto.');if(confirm('Confirmar que o serviço terminou?'))vai(e.target,'concluir')};
@@ -109,7 +127,7 @@ async function resp(b,p){b.disabled=true;const r=await acao('responder',p);if(!r
 async function load(f){let d;try{d=await rpc('urgi_ordem',{p_token:T})}catch(e){if(!D)app.innerHTML='<h1>Não abriu</h1><p class="sub">Confira a internet e se o link está completo.</p>';return}
  if(!d){app.innerHTML=`<h1>Link não encontrado</h1><p class="sub">Confira se abriu o link completo que a URGI mandou.</p><a class="btn sec" href="${zap('Olá! Meu link da ordem de serviço não abriu.')}">Falar com a URGI</a>`;return}
  const k=JSON.stringify(d);if(f||k!==last){last=k;D=d;draw()}}
-load();setInterval(()=>{const a=document.activeElement;if(document.visibilityState==='visible'&&D&&D.aceitou&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))&&![...document.querySelectorAll('textarea,input[type=date]')].some(e=>e.value))load()},15000);
+(async()=>{await load();if(QP.get('volta')&&QP.get('transaction_nsu')){history.replaceState(null,'','?t='+encodeURIComponent(T));for(let i=0;i<6;i++){try{const r=await pagar({conferir:true,order_nsu:QP.get('order_nsu')||'',transaction_nsu:QP.get('transaction_nsu'),slug:QP.get('slug')||''});if(r.r==='pago')return load(true)}catch(e){}await new Promise(r=>setTimeout(r,4000))}}})();setInterval(()=>{const a=document.activeElement;if(document.visibilityState==='visible'&&D&&D.aceitou&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))&&![...document.querySelectorAll('textarea,input[type=date]')].some(e=>e.value))load()},15000);
 </script>
 </body>
 </html>

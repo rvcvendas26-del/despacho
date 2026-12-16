@@ -153,19 +153,22 @@ function render(){
   $('#gps').onclick=()=>{if(!navigator.geolocation)return err('Seu celular não liberou a localização.');$('#gps').textContent='Buscando...';navigator.geolocation.getCurrentPosition(p=>{F.lat=p.coords.latitude;F.lng=p.coords.longitude;$('#gps').textContent='📍 Localização marcada';$('#geoTxt').textContent='Localização marcada no mapa.';draw()},()=>{$('#gps').textContent='📍 Usar minha localização';err('Não conseguimos sua localização. Preencha o CEP.')},{enableHighAccuracy:true,timeout:15000})};
   const save=()=>{F.cep=$('#cep').value;F.num=$('#num').value;F.rua=$('#end').value;F.bairro=$('#bai').value;F.cidade=$('#cid').value};
   $('#bk').onclick=()=>{save();step=1;render()};
-  $('#nx').onclick=()=>{save();if(!F.cidade||!F.bairro)return err('Preencha bairro e cidade.');if(!F.lat)return err('Marque sua localização (CEP ou botão de localização).');step=3;render()}}
+  $('#nx').onclick=()=>{save();if(!F.cidade||!F.bairro)return err('Preencha bairro e cidade.');if(!F.rua||!F.num)return err('Preencha a rua e o número.');if(!F.lat)return err('Marque sua localização (CEP ou botão de localização).');step=3;render()}}
   if(step===3){app.innerHTML=`<h1>Fotos para<br>homologação</h1><p class="sub">Isso protege você e o cliente: o cliente vê sua foto antes da visita.</p>${bar()}
   <div class="card"><h2>4. Fotos</h2>
   <div class="ph" id="pSel"><img id="iSel" src="${F.selfie||''}" alt=""><div><b>Selfie</b><span>Rosto visível, sem óculos escuros</span></div></div>
   <div class="ph" id="pDoc"><img id="iDoc" src="${F.documento||''}" alt=""><div><b>Documento com foto</b><span>RG ou CNH, frente</span></div></div>
+  <div class="ph" id="pVer"><img id="iVer" src="${F.verso||''}" alt=""><div><b>Verso do documento</b><span>O outro lado do mesmo documento</span></div></div>
+  <div class="ph" id="pCom"><img id="iCom" src="${F.comprovante||''}" alt=""><div><b>Comprovante de endereço</b><span>Conta de luz, água ou internet. Pode estar no nome de outra pessoa da casa</span></div></div>
   <div class="ph" id="pFt"><img src="" alt="" style="visibility:hidden"><div><b>Fotos de trabalhos (até 3)</b><span>Opcional, ajuda na aprovação</span></div></div>
   <div class="thumbs" id="th">${F.fotos.map(f=>`<img src="${f}">`).join('')}</div>
-  <input type="file" id="fSel" accept="image/*" capture="user" class="hide"><input type="file" id="fDoc" accept="image/*" class="hide"><input type="file" id="fFt" accept="image/*" multiple class="hide">
+  <input type="file" id="fSel" accept="image/*" capture="user" class="hide"><input type="file" id="fDoc" accept="image/*" class="hide"> <input type="file" id="fVer" accept="image/*" class="hide"><input type="file" id="fCom" accept="image/*" class="hide"><input type="file" id="fFt" accept="image/*" multiple class="hide">
   ${nav(true)}</div>`;
   const pick=(btn,inp,cb)=>{$(btn).onclick=()=>$(inp).click();$(inp).onchange=async e=>{for(const f of [...e.target.files])cb(await shrink(f))}};
   pick('#pSel','#fSel',d=>{F.selfie=d;$('#iSel').src=d});pick('#pDoc','#fDoc',d=>{F.documento=d;$('#iDoc').src=d});
+  pick('#pVer','#fVer',d=>{F.verso=d;$('#iVer').src=d});pick('#pCom','#fCom',d=>{F.comprovante=d;$('#iCom').src=d});
   pick('#pFt','#fFt',d=>{if(F.fotos.length<3){F.fotos.push(d);$('#th').innerHTML=F.fotos.map(f=>`<img src="${f}">`).join('')}});
-  $('#bk').onclick=()=>{step=2;render()};$('#nx').onclick=()=>{if(!F.selfie)return err('Tire a selfie.');if(!F.documento)return err('Envie a foto do documento.');step=4;render()}}
+  $('#bk').onclick=()=>{step=2;render()};$('#nx').onclick=()=>{if(!F.selfie)return err('Tire a selfie.');if(!F.documento)return err('Envie a foto do documento.');if(!F.verso)return err('Envie o verso do documento.');if(!F.comprovante)return err('Envie o comprovante de endereço.');step=4;render()}}
   if(step===4){app.innerHTML=`<h1>Último passo</h1><p class="sub">Para onde mandamos o seu repasse e o termo de parceria.</p>${bar()}
   <div class="card"><h2>5. Pix e termo</h2>
   <label>Chave Pix (no seu nome ou da sua empresa)</label><input id="pix" value="${esc(F.pix)}">
@@ -177,7 +180,7 @@ function render(){
   <h3>3. Como funciona o chamado</h3>A URGI recebe o pedido do cliente, combina o preço e envia o chamado aos parceiros da região. Quem aceita primeiro realiza o serviço, aceita a ordem de serviço com CPF e rubrica e registra fotos e a conclusão no app.
   <h3>4. Pagamento</h3>O cliente paga à URGI. O repasse combinado no chamado é pago ao parceiro na chave Pix informada, depois da conclusão confirmada. O parceiro não cobra o cliente diretamente pelos chamados da URGI.
   <h3>5. Clientes da URGI</h3>Por 12 meses após cada chamado, o parceiro não oferece serviços diretamente aos clientes atendidos pela URGI sem passar pela URGI. O descumprimento gera multa de 10 vezes o valor do chamado e o desligamento da rede.
-  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. As condições completas estão em cada ordem de serviço. Reclamações graves podem levar ao desligamento.
+  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. Se a URGI pagar o conserto de um dano causado pelo parceiro, ela guarda o recibo e cobra dele o valor comprovado. As condições completas estão em cada ordem de serviço. Reclamações graves podem levar ao desligamento.
   <h3>7. Dados pessoais (LGPD)</h3>Seus dados e fotos são usados só para homologação, segurança do cliente (nome e foto mostrados antes da visita), pagamentos e registro dos atendimentos. Você pode pedir a exclusão pelo WhatsApp da URGI. Ordens de serviço, pagamentos e reclamações ficam guardados pelo tempo necessário para cumprir a lei e defender direitos.
   </div>
   <label class="chk"><input type="checkbox" id="ac">Li e aceito o termo de parceria e confirmo que as informações são verdadeiras.</label>
@@ -185,7 +188,7 @@ function render(){
   $('#bk').onclick=()=>{F.pix=$('#pix').value;step=3;render()};
   $('#nx').onclick=async()=>{F.pix=$('#pix').value.trim();if(!F.pix)return err('Informe sua chave Pix.');if(!$('#ac').checked)return err('Aceite o termo para continuar.');
     const b=$('#nx');b.disabled=true;b.textContent='Enviando...';err('');
-    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,fotos:F.fotos,termo:true}});
+    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,verso:F.verso,comprovante:F.comprovante,fotos:F.fotos,termo:true}});
       if(!r.ok){b.disabled=false;b.textContent='Enviar cadastro';return err(r.erro||'Não foi possível enviar.')}
       TOKEN=r.token;ls.set('urgi_token',TOKEN);render()}catch(e){b.disabled=false;b.textContent='Enviar cadastro';err('Falha de conexão. Tente de novo.')}}}
 }

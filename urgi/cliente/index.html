@@ -81,7 +81,7 @@ function draw(){
   ${d.quitado?comp(d):''}
   ${d.status!=='cancelado'&&!d.so_visita&&!d.quitado?`<div class="card"><h2>Andamento</h2><ul class="st">${passos.map((p,i)=>`<li class="${p[1]?'d':i===prox?'n':''}"><i>${p[1]?'✓':''}</i>${p[0]}</li>`).join('')}</ul></div>`:''}
   ${!d.quitado&&!d.so_visita&&d.status!=='cancelado'?`<div class="card seg"><h2>Feche sempre pela URGI</h2>
-   <ul><li><b>Garantia de 30 dias:</b> voltou o problema, a gente volta sem custo.</li><li><b>Técnico identificado:</b> você sabe quem vai chegar antes de abrir a porta.</li><li><b>Valor por escrito:</b> nada muda sem você aprovar aqui.</li><li><b>Suporte até o fim:</b> deu problema, você fala com a URGI.</li></ul>
+   <ul><li><b>Garantia de 30 dias:</b> voltou o problema, a gente volta sem custo.</li><li><b>Técnico identificado:</b> você sabe quem vai chegar antes de abrir a porta.</li><li><b>Valor por escrito:</b> nada muda sem você aprovar aqui.</li><li><b>A URGI responde pelo serviço:</b> deu problema ou o técnico causou um dano, você cobra da URGI, não dele.</li></ul>
    <p><b>Se alguém oferecer fazer por fora, não feche.</b> Em serviço combinado ou pago direto ao técnico, a URGI não tem registro, não dá garantia e não consegue ajudar se algo der errado. Avise a gente.</p></div>`:''}
   <a class="btn sec" target="_blank" href="${zap('Olá! Tenho uma dúvida sobre o atendimento '+d.codigo+'.')}">Falar com a URGI</a>
   <footer>URGI Serviços · RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63 · Garantia de 30 dias</footer>`;
