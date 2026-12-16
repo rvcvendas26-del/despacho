@@ -53,7 +53,7 @@ details{border:1px solid var(--line);border-radius:14px;margin-bottom:14px}summa
 .sb{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:9;transition:transform .3s,visibility .3s}.sb.off{transform:translateY(110%);visibility:hidden}
 footer{text-align:center;color:var(--mut);font-size:12.5px;line-height:1.6;margin-top:22px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{.hd,.sb,.np,footer,.card:not(#comp){display:none!important}#comp{border:0;box-shadow:none}}</style>
+@media print{.hd,.sb,.np,footer,.card:not(#comp){display:none!important}#comp{border:0;box-shadow:none}}.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gal img,.gal video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#0b1433;display:block}.gal video{grid-column:1/-1;aspect-ratio:16/10;object-fit:contain}</style>
 </head>
 <body>
 <div id="tela"></div>
@@ -66,7 +66,7 @@ const $=s=>R.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'
 const brl=v=>'R$\u00a0'+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const post=async(u,b)=>{const r=await fetch(SB+u,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()};
 const zap=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
-let D=null,last='',obs=null;
+let D=null,last='',obs=null,PV=null;
 function err(m){const e=$('#err');if(e){e.textContent=m;e.style.display=m?'block':'none';if(m)e.scrollIntoView({block:'center'})}}
 const aviso=(h,s,b='')=>`<div class="w" style="padding-top:60px;text-align:center"><div class="logo">URGI<i>.</i></div><h1>${h}</h1><p class="mu" style="margin-bottom:20px">${s}</p>${b}</div>`;app.innerHTML=aviso('','Carregando...');
 const dia=x=>new Date(x).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
@@ -79,7 +79,7 @@ function comp(d){return `<div class="card" id="comp"><h2>🧾 Comprovante e gara
   <button class="btn sec np" style="margin-top:14px" id="pr">Salvar em PDF ou imprimir</button></div>`}
 function draw(){
   const d=D;
-  const revis=d.versao>1&&d.orc==='enviado',final=d.sinal_pago&&d.versao>1,prev=!final&&!d.cobrar_final&&!d.quitado&&d.sinal>0,dv=d.devido,falta=Math.max(0,d.total-d.pago);
+  const revis=d.versao>1&&d.orc==='enviado',final=d.versao>1&&(d.sinal_pago||!!d.tecnico),prev=!final&&!d.cobrar_final&&!d.quitado&&d.sinal>0,dv=d.devido,falta=Math.max(0,d.total-d.pago);
   const chegou=['aceito','em_andamento','concluido'].includes(d.status);
   let h,s;
   if(d.status==='cancelado'){h='Atendimento cancelado';s='Ficou com dúvida? Fale com a gente no WhatsApp.'}
@@ -90,7 +90,7 @@ function draw(){
   else if(dv){h='<em>Serviço concluído</em>';s='Falta só o pagamento final.'}
   else{h=final?'Valor final aprovado':d.sinal_pago?'Recebemos seu pagamento':'Visita confirmada';s=final?'O técnico já pode fazer o serviço. Quando terminar, o pagamento aparece aqui.':chegou?'O técnico está definido e a caminho do seu atendimento. Acompanhe por aqui.':'Sua visita está confirmada. Estamos definindo o técnico, e o nome dele aparece aqui.'}
   const temSinal=d.sinal>0,ap=d.orc==='aprovado';
-  const passos=[['Aprovação',ap||d.sinal_pago],...(temSinal?[['Visita',d.sinal_pago]]:[]),['Técnico',chegou],...(final?[['Valor final',ap]]:[]),['Serviço',d.cobrar_final],['Pagamento',d.quitado]];
+  const passos=[['Aprovação',ap||d.sinal_pago||final],...(temSinal?[['Visita',d.sinal_pago]]:[]),['Técnico',chegou],...(final?[['Valor final',ap]]:[]),['Serviço',d.cobrar_final],['Pagamento',d.quitado]];
   const rot=temSinal&&!d.sinal_pago?`Confirmar visita e pagar ${brl(d.sinal)}`:`Aprovar ${final?'valor final':'ordem de serviço'} de ${brl(d.total)}`;
   const prox=passos.findIndex(p=>!p[1]);
   const cancel=d.status==='cancelado',acao=!cancel&&(d.orc==='enviado'||dv),espera=volta>0&&RET.transaction_nsu,novaTela=!R.querySelector('.hd');
@@ -102,6 +102,7 @@ function draw(){
    ${d.quitado||d.so_visita?`<p class="mu">${d.quitado?'Pagamento confirmado pela URGI.':'Não falta pagar nada.'}</p>`:`<p class="mu">${dv?'Pix ou cartão, direto para a URGI.':temSinal&&!d.sinal_pago?'O valor final é confirmado pelo técnico na visita.':'Você só paga quando o serviço terminar.'}</p>`}
    ${dv&&!d.quitado?`<div class="ln"><span>Valor do serviço</span><b>${brl(d.total)}</b></div>`:''}${temSinal&&!d.sinal_pago&&!(dv&&dv.tipo==='sinal')?`<div class="ln"><span>Visita do técnico, pagar agora</span><b>${brl(d.sinal)}</b></div>`:''}${d.pago>0&&!d.quitado&&!d.so_visita?`<div class="ln ok"><span>Já pago</span><b>${brl(d.pago)}</b></div>`:''}${!d.quitado&&!d.so_visita&&!(dv&&dv.tipo!=='sinal')&&(d.pago>0||temSinal)?`<div class="ln"><span>Restante, só depois do serviço</span><b>${brl(d.pago>0?falta:d.total-d.sinal)}</b></div>`:''}</div>`}
   ${!cancel&&!d.so_visita&&!d.quitado?`<div class="card"><ul class="st">${(passos.length>5?passos.map(p=>[{'Aprovação':'Ordem','Pagamento':'Pago'}[p[0]]||p[0],p[1]]):passos).map((p,i)=>`<li class="${p[1]?'d':i===prox?'n':''}"${i===prox?' aria-current="step"':''}><i>${p[1]?'✓':i+1}</i>${p[0]}</li>`).join('')}</ul></div>`:''}
+  ${d.provas>0?`<div class="card"><h2>📸 O que o técnico encontrou</h2><div class="gal" id="gl"><p class="mu" style="grid-column:1/-1">Carregando as fotos e o vídeo...</p></div></div>`:''}
   ${d.tecnico?`<div class="card"><h2>👷 Quem vai atender</h2><div class="tec">${/^data:image\//.test(d.tecnico.foto||'')?`<img src="${esc(d.tecnico.foto)}" alt="Foto do profissional">`:''}<div><b>${esc(d.tecnico.nome)}</b><p class="mu" style="margin-top:4px">${d.tecnico.foto?"Confira o rosto antes de abrir a porta.":"Confirme o nome antes de abrir a porta."}</p></div></div></div>`:''}
   ${d.quitado?comp(d):''}
   <div class="card"><h2>📋 Resumo do serviço</h2><div class="gr"><div class="it"><span>Serviço</span><b>${esc(d.servico)}</b></div><div class="it"><span>Garantia</span><b>90 dias</b></div>${d.texto?`<div class="it f"><span>O que vai ser feito</span><b>${esc(d.texto)}</b></div>`:''}${local?`<div class="it f"><span>Endereço</span><b>${esc(local)}</b></div>`:''}${d.pgto&&!d.quitado?`<div class="it f"><span>Forma de pagamento</span><b>${d.pgto==='pix'?'Pix':'Cartão'}</b></div>`:''}</div>
@@ -114,12 +115,14 @@ function draw(){
   <a class="btn sec" style="margin-top:14px" target="_blank" href="${zap('Olá! Tenho uma dúvida sobre o atendimento '+d.codigo+'.')}">💬 Falar com a URGI</a>
   <footer>URGI Serviços · RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63 · Garantia de 90 dias</footer></div>
   ${acao&&!espera&&(d.orc==='enviado'||d.online)?`<div class="sb off" id="sb"><div class="w"><button class="btn org" id="sgo">${d.orc==='enviado'?'✅ '+(final?'Aprovar o valor final':'Aprovar a ordem'):'💳 Pagar '+brl(dv.valor)}</button></div></div>`:''}`;
+  if(d.provas>0)galeria(d.provas);
   if($('#pr'))$('#pr').onclick=()=>print();
   if(novaTela&&$('#tv')&&tot[1]>0&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=$('#tv'),t0=performance.now(),f=t=>{if(!e.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/900));e.textContent=brl(tot[1]*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);else e.textContent=brl(tot[1])};requestAnimationFrame(f)}
   if(obs)obs.disconnect();const sb=$('#sb'),alvo=$('#ap')||$('#pg');if(sb){if(window.IntersectionObserver){obs=new IntersectionObserver(x=>sb.classList.toggle('off',x[x.length-1].isIntersecting));obs.observe(alvo)}else sb.classList.remove('off');$('#sgo').onclick=()=>{if(d.orc==='enviado')$('#fs').scrollIntoView({behavior:'smooth',block:'start'});else alvo.click()}}
   const a=$('#ap');if(a)a.onclick=async()=>{const fp=$('[name=fp]:checked');if($('[name=fp]')&&!fp)return err('Escolha se vai pagar no Pix ou no cartão.');if(!$('#tm').checked)return err('Marque que leu e aceita as condições do serviço.');const doc=$('#doc')?$('#doc').value.replace(/\D/g,''):'';if(doc&&![11,14].includes(doc.length))return err('CPF ou CNPJ incompleto. Confira os números.');err('');a.disabled=true;a.textContent='Um momento...';try{const r=await post('/rest/v1/rpc/urgi_cliente_aprovar',{p_token:T,p_versao:d.versao,p_termos:true,p_doc:doc||null,p_pgto:fp?fp.value:null});if(!r.ok){if(/atualizado/.test(r.erro))await load(true);else{a.disabled=false;a.textContent=rot}err(r.erro)}else{await load(true);scrollTo(0,0);const b=$('#pg');if(b&&D.devido&&D.devido.tipo==='sinal')b.click()}}catch(e){a.disabled=false;a.textContent=rot;err('Sem conexão. Tente de novo.')}};
   const g=$('#pg');if(g)g.onclick=async()=>{const t=g.textContent;g.disabled=true;g.textContent='Abrindo o pagamento...';err('');let r;try{r=await post('/functions/v1/urgi-pagar',{t:T})}catch(e){r={erro:'Sem conexão. Tente de novo.'}}if(r.ok&&/^https:\/\/checkout\.infinitepay\.(io|com\.br)\//.test(r.link))location.href=r.link;else{g.disabled=false;g.textContent=t;err(r.erro||'Não deu para abrir o pagamento. Tente de novo.')}};
 }
+async function galeria(n){if(!PV||PV.n!==n){try{const r=await post('/functions/v1/urgi-provas',{a:'ver',c:T});if(r.ok)PV={n,l:r.provas}}catch(e){}}const g=$('#gl');if(!g)return;const L=(PV?PV.l:[]).filter(x=>/^https:\/\/fwpqsegxjxmulfvizliq\.supabase\.co\//.test(x.url));g.innerHTML=L.length?L.map(x=>x.tipo==='video'?`<video src="${esc(x.url)}" controls playsinline preload="metadata"></video>`:`<a href="${esc(x.url)}" target="_blank"><img src="${esc(x.url)}" alt="Foto do que o técnico encontrou"></a>`).join(''):'<p class="mu" style="grid-column:1/-1">Não deu para carregar agora. Abra o link de novo.</p>'}
 async function load(f){let d;try{d=await post('/rest/v1/rpc/urgi_cliente',{p_token:T})}catch(e){if(!D)app.innerHTML=aviso('Sem conexão','Verifique a internet e abra o link de novo.');return}
   if(!d||!d.codigo){app.innerHTML=aviso('Link não encontrado','Confira se abriu o link completo que a URGI mandou.',`<a class="btn sec" href="${zap('Olá! Meu link do atendimento não abriu.')}">💬 Falar com a URGI</a>`);return}
   const k=JSON.stringify(d);if(f||k!==last){last=k;D=d;draw()}}
