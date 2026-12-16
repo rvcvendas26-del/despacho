@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel URGI</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B1433">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ac:#1A3FE0;--sig:#FF6A1F;--ink:#0B1433;--bg:#f4f6fb;--mut:#5f6880;--line:rgba(11,20,51,.12);--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;font-family:Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+#map{position:fixed;inset:0;z-index:0;background:#e8ecf5}
+.leaflet-tile-pane{filter:saturate(.5) contrast(.95) brightness(1.04)}
+#top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+#top>*{pointer-events:auto}
+.brand{background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;font-weight:900;font-stretch:120%;font-size:18px;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}.brand i{color:var(--sig);font-style:normal}
+.pill{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;box-shadow:0 8px 24px -14px rgba(0,0,0,.45);display:flex;gap:6px;align-items:center;cursor:pointer;border:0;font-family:inherit;color:var(--ink);min-height:40px}
+.pill b{font-size:16px}.pill .d{width:10px;height:10px;border-radius:50%}
+.pill.pri{background:var(--sig);color:#fff}.pill.blue{background:var(--ac);color:#fff}
+.spacer{flex:1}
+#drawer{position:fixed;z-index:600;background:#fff;box-shadow:0 -10px 40px -10px rgba(11,20,51,.35);display:flex;flex-direction:column;transition:transform .25s}
+@media(min-width:900px){#drawer{top:0;right:0;bottom:0;width:420px;transform:translateX(105%)}#drawer.open{transform:none}}
+@media(max-width:899px){#drawer{left:0;right:0;bottom:0;max-height:78vh;border-radius:22px 22px 0 0;transform:translateY(105%)}#drawer.open{transform:none}}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:18px;font-weight:850}.x{border:0;background:#eef1f8;width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer}
+.db{overflow:auto;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:#fff}
+.mut{color:var(--mut);font-size:13px;line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:var(--ac);color:#fff;text-decoration:none;min-height:42px}
+.btn.ok{background:var(--ok)}.btn.org{background:var(--sig)}.btn.sec{background:#eef1f8;color:var(--ink)}.btn.red{background:#fde8e7;color:#b42318}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sug{background:linear-gradient(135deg,#1A3FE0,#0B1433);color:#fff;border-radius:16px;padding:14px;margin-bottom:12px}.sug b{color:#FFB38A}
+.tag{display:inline-block;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.pp{display:flex;gap:10px;align-items:center}.pp .n{flex:1}.pp b{display:block}
+.av{width:44px;height:44px;border-radius:50%;background:#e8ecf7;flex:none;object-fit:cover}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.imgs img{width:100%;border-radius:10px;aspect-ratio:1;object-fit:cover;background:#eee}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 8px;font-size:13px;margin-top:8px}.kv span{color:var(--mut)}
+.mk-ch{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--sig);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:grid;place-items:center}
+.mk-ch span{transform:rotate(45deg);color:#fff;font-weight:900;font-size:12px}
+.mk-ch.ac{background:var(--ok)}
+.pulse{position:absolute;inset:-12px;border-radius:50%;background:rgba(255,106,31,.35);animation:pu 1.8s ease-out infinite}@keyframes pu{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.leg{position:fixed;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:400;background:#fff;border-radius:14px;padding:8px 12px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap;box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#login{position:fixed;inset:0;z-index:900;background:var(--ink);display:grid;place-items:center;padding:20px}
+#login .box{background:#fff;border-radius:22px;padding:24px;max-width:380px;width:100%}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:950;font-size:14px;display:none;max-width:90vw}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.tabs button.on{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="top">
+  <div class="brand">URGI<i>.</i> central</div>
+  <button class="pill" id="pCh"><span class="d" style="background:var(--sig)"></span><b id="nCh">0</b> chamados abertos</button>
+  <button class="pill" id="pDisp"><span class="d" style="background:var(--ok)"></span><b id="nDisp">0</b> disponíveis</button>
+  <button class="pill" id="pHom"><span class="d" style="background:#f59e0b"></span><b id="nAn">0</b> para homologar</button>
+  <span class="spacer"></span>
+  <button class="pill" id="pParc">Parceiros</button>
+  <button class="pill pri" id="pNovo">+ Novo chamado</button>
+</div>
+<div class="leg"><span><i style="background:var(--sig)"></i>Chamado aberto</span><span><i style="background:var(--ok)"></i>Parceiro disponível</span><span><i style="background:var(--ac)"></i>Parceiro (endereço base)</span><span><i style="background:#9aa3b8"></i>Offline</span></div>
+<aside id="drawer"><div class="dh"><h2 id="dT"></h2><button class="x" id="dX" aria-label="Fechar">✕</button></div><div class="db" id="dB"></div></aside>
+<div id="login"><div class="box"><h2 style="font-size:22px;font-weight:900">Painel URGI</h2><p class="mut" style="margin:6px 0 10px">Acesso restrito da central.</p><label>Chave de acesso</label><input id="kIn" type="password" autocomplete="current-password"><button class="btn" id="kBt" style="width:100%;margin-top:12px">Entrar</button><p class="mut" id="kEr" style="color:#b42318;margin-top:8px"></p></div></div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const SB='https://fwpqsegxjxmulfvizliq.supabase.co',KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE';
+const APP='https://rvcvendas26-del.github.io/despacho/urgi/';
+const SERV=['Desentupidora','Chaveiro 24h','Caça vazamento','Eletricista','Guincho','Higienização','Dedetização','Ar-condicionado',"Caixa d'água",'Marido de aluguel','Carro socorro'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null||v===''?'—':'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)};
+let AK=ls.get('urgi_ak');
+const m=location.hash.match(/^#k=(.+)$/);if(m){AK=decodeURIComponent(m[1]);ls.set('urgi_ak',AK);history.replaceState(null,'',location.pathname)}
+async function api(acao,p={}){const r=await fetch(SB+'/rest/v1/rpc/urgi_admin',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:AK,p_acao:acao,p})});const j=await r.json();if(j&&j.erro==='acesso negado'){ls.set('urgi_ak','');AK=null;$('#login').style.display='grid';throw new Error('negado')}return j}
+
+const map=L.map('map',{zoomControl:false}).setView([-23.455,-46.48],11);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const lyP=L.layerGroup().addTo(map),lyC=L.layerGroup().addTo(map),lyR=L.layerGroup().addTo(map);
+let P=[],C=[],placing=null,tmp=null;
+
+function dist(a,b,c,d){if(a==null||c==null)return null;const R=6371,t=x=>x*Math.PI/180;const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const live=p=>p.disponivel&&p.loc_em&&(Date.now()-new Date(p.loc_em))<30*60e3;
+const pos=p=>live(p)&&p.loc_lat?[p.loc_lat,p.loc_lng]:(p.lat?[p.lat,p.lng]:null);
+const eta=km=>Math.max(3,Math.round(km*1.35/24*60));
+const fone=t=>{t=String(t||'').replace(/\D/g,'');return t.length<=11?'55'+t:t};
+
+async function load(){
+  try{const j=await api('painel');if(!j.ok)return;P=j.parceiros;C=j.chamados;draw()}catch(e){}
+}
+function draw(){
+  lyP.clearLayers();lyC.clearLayers();
+  P.filter(p=>p.status==='homologado').forEach(p=>{const ps=pos(p);if(!ps)return;const on=live(p);
+    const mk=L.circleMarker(ps,{radius:on?9:7,color:'#fff',weight:2.5,fillColor:on?'#16a34a':(p.disponivel?'#1A3FE0':'#9aa3b8'),fillOpacity:1}).addTo(lyP);
+    mk.bindTooltip(esc(p.nome.split(' ')[0])+' · '+esc((p.servicos||[]).slice(0,2).join(', ')),{direction:'top'});mk.on('click',()=>showP(p.id))});
+  C.filter(c=>['aberto','ofertado','aceito','em_andamento'].includes(c.status)&&c.lat).forEach(c=>{
+    const ac=['aceito','em_andamento'].includes(c.status);
+    const ic=L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,30],html:`<div style="position:relative">${ac?'':'<div class="pulse"></div>'}<div class="mk-ch ${ac?'ac':''}"><span>${esc(c.servico[0])}</span></div></div>`});
+    L.marker([c.lat,c.lng],{icon:ic,zIndexOffset:500}).addTo(lyC).on('click',()=>showC(c.id))});
+  $('#nCh').textContent=C.filter(c=>['aberto','ofertado'].includes(c.status)).length;
+  $('#nDisp').textContent=P.filter(live).length;
+  $('#nAn').textContent=P.filter(p=>p.status==='analise').length;
+  const cur=$('#drawer').dataset.view;if(cur&&$('#drawer').classList.contains('open')&&!$('#drawer').contains(document.activeElement)){const [v,id]=cur.split(':');if(v==='c')showC(+id,true)}
+}
+function open(t,html,view){$('#dT').textContent=t;$('#dB').innerHTML=html;$('#drawer').dataset.view=view||'';$('#drawer').classList.add('open')}
+function close(){$('#drawer').classList.remove('open');$('#drawer').dataset.view='';lyR.clearLayers();placing=null;if(tmp){map.removeLayer(tmp);tmp=null}}
+$('#dX').onclick=close;
+
+/* ===== chamado + sugestão do mais próximo ===== */
+function ranking(c){return P.filter(p=>p.status==='homologado'&&(p.servicos||[]).includes(c.servico)).map(p=>{const ps=pos(p);const km=ps?dist(c.lat,c.lng,ps[0],ps[1]):null;return{p,km,on:live(p),dentro:km!=null&&km<=(p.raio_km||10)+3}}).filter(x=>x.km!=null).sort((a,b)=>a.km-b.km)}
+function showC(id,quiet){const c=C.find(x=>x.id===id);if(!c)return;
+  const rk=ranking(c);const best=rk.find(x=>x.on)||rk[0];const par=P.find(p=>p.id===c.parceiro_id);
+  lyR.clearLayers();if(!quiet&&c.lat)map.setView([c.lat,c.lng],Math.max(map.getZoom(),13));
+  rk.slice(0,5).forEach(x=>{const ps=pos(x.p);L.polyline([[c.lat,c.lng],ps],{color:x===best?'#FF6A1F':'#1A3FE0',weight:x===best?3:1.5,dashArray:'6 6',opacity:.8}).addTo(lyR)});
+  const st={aberto:['#FF6A1F','Aberto'],ofertado:['#f59e0b','Ofertado'],aceito:['#16a34a','Aceito'],em_andamento:['#16a34a','Em andamento'],concluido:['#5f6880','Concluído'],cancelado:['#b42318','Cancelado']}[c.status]||['#5f6880',c.status];
+  const msgP=x=>encodeURIComponent(`🔔 *Chamado URGI ${c.codigo}*\n${c.servico} · ${c.bairro||''}${c.cidade?', '+c.cidade:''}\nRepasse: ${brl(c.valor_repasse)}\n\nAbra o app para aceitar: ${APP}`);
+  open('Chamado '+c.codigo,`
+  <div class="card"><span class="tag" style="background:${st[0]}22;color:${st[0]}">${st[1]}</span>
+   <h3 style="margin-top:8px;font-size:20px">${esc(c.servico)}</h3>
+   <div class="kv"><span>Cliente</span><b>${esc(c.cliente_nome||'—')}</b><span>Telefone</span><b>${esc(c.cliente_tel||'—')}</b><span>Endereço</span><b>${esc(c.endereco||'')}${c.bairro?' · '+esc(c.bairro):''}</b><span>Descrição</span><b>${esc(c.descricao||'—')}</b><span>Cliente paga</span><b>${brl(c.valor_cliente)}</b><span>Repasse</span><b>${brl(c.valor_repasse)}</b>${par?`<span>Parceiro</span><b>${esc(par.nome)}</b>`:''}${c.ofertado_para&&c.ofertado_para.length?`<span>Ofertado para</span><b>${c.ofertado_para.map(i=>esc((P.find(p=>p.id===i)||{}).nome||i)).join(', ')}</b>`:''}</div>
+   <div class="btns">${['aberto','ofertado'].includes(c.status)?'':`<button class="btn sec" data-cs="aberto">Reabrir</button>`}${c.status!=='concluido'?`<button class="btn sec" data-cs="concluido">Marcar concluído</button>`:''}${c.status!=='cancelado'?`<button class="btn red" data-cs="cancelado">Cancelar</button>`:''}</div></div>
+  ${['aberto','ofertado'].includes(c.status)?(best?`<div class="sug">Marcos, <b>${esc(best.p.nome.split(' ')[0])}</b> está mais perto: <b>${best.km.toFixed(1).replace('.',',')} km</b> · ~${eta(best.km)} min ${best.on?'(ao vivo, disponível agora)':'(pelo endereço base)'}.<div class="btns"><button class="btn org" data-of="${best.p.id}">Passar para ${esc(best.p.nome.split(' ')[0])}</button><button class="btn" style="background:#fff;color:var(--ink)" data-top="5">Disparar para os 5 mais próximos</button></div></div>`:`<div class="card mut">Nenhum parceiro homologado de ${esc(c.servico)} com localização. Homologue parceiros desse serviço.</div>`):''}
+  <h3 style="font-size:15px;margin:6px 0 8px">Parceiros mais próximos (${esc(c.servico)})</h3>
+  ${rk.slice(0,12).map(x=>`<div class="card pp"><span class="d" style="width:12px;height:12px;border-radius:50%;background:${x.on?'#16a34a':'#9aa3b8'};flex:none"></span><div class="n"><b>${esc(x.p.nome)}</b><span class="mut">${x.km.toFixed(1).replace('.',',')} km · ~${eta(x.km)} min · ${x.on?'disponível agora':'offline'} · ${esc(x.p.nivel)}${x.dentro?'':' · fora do raio dele'}</span></div>
+   <div style="display:flex;flex-direction:column;gap:6px">${['aberto','ofertado'].includes(c.status)?`<button class="btn" data-of="${x.p.id}">Passar</button>`:''}<a class="btn sec" target="_blank" href="https://wa.me/${fone(x.p.telefone)}?text=${msgP(x.p)}">WhatsApp</a></div></div>`).join('')||'<p class="mut">Sem parceiros desse serviço ainda.</p>'}
+  `,'c:'+c.id);
+  $('#dB').querySelectorAll('[data-of]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('ofertar',{id:c.id,ids:[+b.dataset.of]});const p=P.find(x=>x.id===+b.dataset.of);toast('Chamado passado para '+p.nome.split(' ')[0]+'. Ele vê no app e pode aceitar.');await load();showC(c.id,true)});
+  const t5=$('#dB').querySelector('[data-top]');if(t5)t5.onclick=async()=>{await api('ofertar',{id:c.id,ids:rk.slice(0,5).map(x=>x.p.id)});toast('Disparado para os 5 mais próximos. O primeiro que aceitar leva.');await load();showC(c.id,true)};
+  $('#dB').querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{await api('chamado_status',{id:c.id,status:b.dataset.cs});toast('Chamado atualizado');await load();showC(c.id,true)});
+}
+
+/* ===== novo chamado ===== */
+$('#pNovo').onclick=()=>{
+  open('Novo chamado',`<p class="mut">Preencha e toque no mapa para marcar o local exato, ou busque o endereço.</p>
+  <label>Serviço</label><select id="nS">${SERV.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+  <div class="row"><div><label>Cliente</label><input id="nN"></div><div><label>WhatsApp</label><input id="nT" inputmode="tel"></div></div>
+  <label>Endereço</label><input id="nE" placeholder="Rua, número, bairro, cidade">
+  <div class="row"><div><label>Bairro</label><input id="nB"></div><div><label>Cidade</label><input id="nC" value="Guarulhos"></div></div>
+  <button class="btn sec" id="nBus" style="margin-top:8px;width:100%">Buscar endereço no mapa</button><p class="mut" id="nGeo" style="margin-top:6px">Local: toque no mapa para marcar.</p>
+  <label>O que aconteceu</label><textarea id="nD" rows="2"></textarea>
+  <div class="row"><div><label>Cliente paga (R$)</label><input id="nV" inputmode="decimal"></div><div><label>Repasse (R$)</label><input id="nR" inputmode="decimal"></div></div>
+  <p class="mut" style="margin-top:4px">Repasse sugerido: 55% do valor.</p>
+  <button class="btn org" id="nOk" style="width:100%;margin-top:12px">Criar chamado</button>`,'n');
+  let ll=null;const setLL=(lat,lng)=>{ll=[lat,lng];if(tmp)map.removeLayer(tmp);tmp=L.circleMarker(ll,{radius:10,color:'#fff',weight:3,fillColor:'#FF6A1F',fillOpacity:1}).addTo(map);$('#nGeo').textContent='Local marcado no mapa ✓'};
+  placing=e=>setLL(e.latlng.lat,e.latlng.lng);
+  $('#nV').oninput=()=>{const v=parseFloat($('#nV').value.replace(',','.'));if(v>0)$('#nR').value=(v*.55).toFixed(2)};
+  $('#nBus').onclick=async()=>{const q=[$('#nE').value,$('#nB').value,$('#nC').value,'SP','Brasil'].filter(Boolean).join(', ');try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(q));const j=await r.json();if(j[0]){setLL(+j[0].lat,+j[0].lon);map.setView(ll,15)}else toast('Endereço não achado. Toque no mapa para marcar.')}catch(e){toast('Busca indisponível. Toque no mapa.')}};
+  $('#nOk').onclick=async()=>{if(!ll)return toast('Marque o local no mapa.');const n=x=>x.replace(/\./g,'').replace(',','.');
+    const j=await api('criar_chamado',{servico:$('#nS').value,cliente_nome:$('#nN').value,cliente_tel:$('#nT').value,endereco:$('#nE').value,bairro:$('#nB').value,cidade:$('#nC').value,lat:ll[0],lng:ll[1],descricao:$('#nD').value,valor_cliente:n($('#nV').value),valor_repasse:n($('#nR').value)});
+    if(j.ok){placing=null;if(tmp){map.removeLayer(tmp);tmp=null}await load();showC(j.id)}else toast('Erro ao criar')};
+};
+map.on('click',e=>{if(placing)placing(e)});
+
+/* ===== homologação e parceiros ===== */
+const stCol={analise:'#f59e0b',homologado:'#16a34a',pendente:'#f97316',bloqueado:'#b42318'};
+function listP(filtro){
+  const L2=P.filter(p=>!filtro||p.status===filtro);
+  open(filtro==='analise'?'Para homologar':'Parceiros',`<div class="tabs">${[['','Todos'],['analise','Em análise'],['homologado','Homologados'],['pendente','Pendência'],['bloqueado','Bloqueados']].map(([v,t])=>`<button class="${(filtro||'')===v?'on':''}" data-f="${v}">${t} (${v?P.filter(p=>p.status===v).length:P.length})</button>`).join('')}</div>
+  ${L2.map(p=>`<div class="card"><div class="pp"><div class="n"><b>${esc(p.nome)}</b><span class="mut">${esc((p.servicos||[]).join(', '))}<br>${esc(p.bairro||'')} · ${esc(p.cidade||'')} · ${new Date(p.criado_em).toLocaleDateString('pt-BR')}</span></div><span class="tag" style="background:${stCol[p.status]}22;color:${stCol[p.status]}">${esc(p.status)}</span></div><div class="btns"><button class="btn sec" data-v="${p.id}">Ver cadastro</button></div></div>`).join('')||'<p class="mut">Ninguém aqui ainda.</p>'}`,'p');
+  $('#dB').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>listP(b.dataset.f));
+  $('#dB').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>showP(+b.dataset.v));
+}
+async function showP(id){const p=P.find(x=>x.id===id);if(!p)return;
+  const ps=pos(p);if(ps)map.setView(ps,Math.max(map.getZoom(),12));
+  open(p.nome,`<span class="tag" style="background:${stCol[p.status]}22;color:${stCol[p.status]}">${esc(p.status)}</span>
+  <div class="imgs" id="pImgs"><div class="mut">Carregando fotos...</div></div>
+  <div class="kv"><span>CPF</span><b>${esc(p.cpf)}</b><span>Nascimento</span><b>${p.nasc?new Date(p.nasc+'T12:00').toLocaleDateString('pt-BR'):'—'}</b><span>WhatsApp</span><b>${esc(p.telefone)}</b><span>E-mail</span><b>${esc(p.email||'—')}</b><span>Atende como</span><b>${esc(p.tipo)}${p.cnpj?' · CNPJ '+esc(p.cnpj):''}${p.empresa?' · '+esc(p.empresa):''}</b><span>Serviços</span><b>${esc((p.servicos||[]).join(', '))}</b><span>Endereço base</span><b>${esc(p.endereco||'')} · ${esc(p.bairro||'')} · ${esc(p.cidade||'')}</b><span>Raio</span><b>${p.raio_km} km</b><span>Pix</span><b>${esc(p.pix||'—')}</b><span>Experiência</span><b>${esc(p.experiencia||'—')}</b><span>Disponível</span><b>${live(p)?'Sim, ao vivo':'Não'}</b></div>
+  <label>Observação para o parceiro (aparece no app dele)</label><input id="pObs" value="${esc(p.obs_status||'')}" placeholder="Ex.: mande foto do documento mais nítida">
+  <div class="btns"><button class="btn ok" data-s="homologado">Homologar</button><button class="btn org" data-s="pendente">Pendência</button><button class="btn red" data-s="bloqueado">Recusar / bloquear</button></div>
+  <div id="pWa"></div>`,'p:'+id);
+  api('fotos',{id}).then(j=>{const im=[j.selfie,j.documento,...(j.fotos||[])].filter(Boolean);$('#pImgs').innerHTML=im.map((s,i)=>s.startsWith('data:image/')?`<img src="${s}" alt="${['Selfie','Documento','Trabalho','Trabalho','Trabalho'][i]}">`:'').join('')||'<div class="mut">Sem fotos.</div>'}).catch(()=>{});
+  $('#dB').querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const s=b.dataset.s;await api('status',{id,status:s,obs:$('#pObs').value});await load();
+    const txt={homologado:`Olá, ${p.nome.split(' ')[0]}! ✅ Seu cadastro na URGI foi *homologado*. Abra o app, ligue "Estou disponível" e você já começa a receber chamados perto de você: ${APP}`,pendente:`Olá, ${p.nome.split(' ')[0]}! Seu cadastro na URGI tem uma pendência: ${$('#pObs').value||'confira no app'}. Abra o app para ver: ${APP}`,bloqueado:`Olá, ${p.nome.split(' ')[0]}. Seu cadastro na URGI não foi aprovado neste momento.`}[s];
+    toast('Status atualizado');showP(id);$('#pWa').innerHTML=`<a class="btn" style="width:100%;margin-top:12px" target="_blank" href="https://wa.me/${fone(p.telefone)}?text=${encodeURIComponent(txt)}">Avisar ${esc(p.nome.split(' ')[0])} no WhatsApp</a>`});
+}
+$('#pHom').onclick=()=>listP('analise');$('#pParc').onclick=()=>listP('');
+$('#pDisp').onclick=()=>{const on=P.filter(live);if(on.length)map.fitBounds(on.map(pos),{padding:[60,60],maxZoom:14});else toast('Nenhum parceiro disponível agora')};
+$('#pCh').onclick=()=>{const ab=C.filter(c=>['aberto','ofertado','aceito','em_andamento'].includes(c.status));
+  open('Chamados',ab.map(c=>`<div class="card pp" data-c="${c.id}" style="cursor:pointer"><div class="n"><b>${esc(c.codigo)} · ${esc(c.servico)}</b><span class="mut">${esc(c.bairro||'')} · ${esc(c.status)} · ${new Date(c.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></div><b>${brl(c.valor_cliente)}</b></div>`).join('')||'<p class="mut">Nenhum chamado aberto.</p>','l');
+  $('#dB').querySelectorAll('[data-c]').forEach(d=>d.onclick=()=>showC(+d.dataset.c))};
+
+/* ===== login ===== */
+$('#kBt').onclick=async()=>{AK=$('#kIn').value.trim();try{const j=await api('painel');if(j.ok){ls.set('urgi_ak',AK);$('#login').style.display='none';P=j.parceiros;C=j.chamados;draw()}}catch(e){$('#kEr').textContent='Chave inválida.'}};
+if(AK){$('#login').style.display='none';load()}
+setInterval(()=>{if(AK&&document.visibilityState==='visible')load()},15000);
+}
+</script>
+</body>
+</html>
