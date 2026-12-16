@@ -88,7 +88,7 @@ let TOKEN=ls.get('urgi_token');
 /* ================= CADASTRO ================= */
 const F={tipo:'autonomo',servicos:[],raio_km:10,fotos:[]};
 let step=0;
-const VER='8';
+const VER='9';
 /* texto do cadastro sobrevive a uma recarga da página; fotos não são guardadas */
 const RASC=['nome','cpf','nasc','telefone','email','tipo','cnpj','empresa','servicos','experiencia','cep','num','rua','bairro','cidade','lat','lng','raio_km','pix'];
 const guarda=()=>{try{const o={step:Math.min(step,3)};RASC.forEach(k=>o[k]=F[k]);sessionStorage.setItem('urgi_rasc',JSON.stringify(o))}catch(e){}};
@@ -139,11 +139,11 @@ function render(){
   <label>WhatsApp</label><input id="tel" inputmode="tel" value="${esc(F.telefone)}" placeholder="(11) 90000-0000">
   <label>E-mail (opcional)</label><input id="email" type="email" value="${esc(F.email)}">
   <label>Você atende como</label><div class="seg" id="tipo">${[['autonomo','Autônomo'],['mei','MEI'],['empresa','Empresa']].map(([v,t])=>`<label class="${F.tipo===v?'on':''}"><input type="radio" name="tp" value="${v}">${t}</label>`).join('')}</div>
-  <div id="cnpjBox" class="${F.tipo==='autonomo'?'hide':''}"><label>CNPJ</label><input id="cnpj" inputmode="numeric" value="${esc(F.cnpj)}"><label>Nome da empresa</label><input id="empresa" value="${esc(F.empresa)}"></div>
+  <p class="hint" id="autoT">Para receber pela URGI é preciso emitir nota fiscal, e para isso você precisa de CNPJ. Pode se cadastrar agora e abrir o MEI depois, de graça, em gov.br/mei.</p><div id="cnpjBox" class="${F.tipo==='autonomo'?'hide':''}"><label>CNPJ</label><input id="cnpj" inputmode="numeric" value="${esc(F.cnpj)}"><label>Nome da empresa</label><input id="empresa" value="${esc(F.empresa)}"></div>
   ${nav(false)}</div><button class="btn sec" id="jaTenho">Já tenho cadastro</button>`;
-  $('#jaTenho').onclick=()=>entrar();
+  $('#autoT').classList.toggle('hide',F.tipo!=='autonomo');$('#jaTenho').onclick=()=>entrar();
   mask($('#cpf'),mCPF);mask($('#tel'),mTel);mask($('#cnpj'),mCNPJ);
-  $('#tipo').querySelectorAll('label').forEach(l=>l.onclick=()=>{F.tipo=l.querySelector('input').value;$('#tipo').querySelectorAll('label').forEach(x=>x.classList.toggle('on',x===l));$('#cnpjBox').classList.toggle('hide',F.tipo==='autonomo')});
+  $('#tipo').querySelectorAll('label').forEach(l=>l.onclick=()=>{F.tipo=l.querySelector('input').value;$('#tipo').querySelectorAll('label').forEach(x=>x.classList.toggle('on',x===l));$('#cnpjBox').classList.toggle('hide',F.tipo==='autonomo');$('#autoT').classList.toggle('hide',F.tipo!=='autonomo')});
   $('#nx').onclick=async()=>{F.nome=$('#nome').value.trim();F.cpf=$('#cpf').value;F.nasc=$('#nasc').value;F.telefone=$('#tel').value;F.email=$('#email').value.trim();F.cnpj=$('#cnpj').value;F.empresa=$('#empresa').value.trim();
     if(F.nome.split(' ').length<2)return err('Coloque seu nome completo.');if(!cpfOk(F.cpf))return err('CPF inválido. Confira os números.');if(!F.nasc)return err('Informe a data de nascimento.');if(onlyD(F.telefone).length<10)return err('WhatsApp inválido.');
     if(F.tipo!=='autonomo'){const c=onlyD(F.cnpj);if(c.length!==14)return err('CNPJ inválido.');
@@ -187,13 +187,15 @@ function render(){
   <div class="ph" id="pDoc"><img id="iDoc" src="${F.documento||''}" alt=""><div><b>Documento com foto</b><span>RG ou CNH, frente</span></div></div>
   <div class="ph" id="pVer"><img id="iVer" src="${F.verso||''}" alt=""><div><b>Verso do documento</b><span>O outro lado do mesmo documento</span></div></div>
   <div class="ph" id="pCom"><img id="iCom" src="${F.comprovante||''}" alt=""><div><b>Comprovante de endereço</b><span>Conta de luz, água ou internet. Pode estar no nome de outra pessoa da casa</span></div></div>
+  ${F.servicos.includes('Dedetização')?`<div class="ph" id="pLic"><img id="iLic" src="${F.licenca||''}" alt=""><div><b>Licença sanitária</b><span>Da empresa de dedetização. A lei exige. Se não tiver agora, pode mandar depois</span></div></div>`:''}
   <div class="ph" id="pFt"><img src="" alt="" style="visibility:hidden"><div><b>Fotos de trabalhos (até 3)</b><span>Opcional, ajuda na aprovação</span></div></div>
   <div class="thumbs" id="th">${F.fotos.map(f=>`<img src="${f}">`).join('')}</div>
-  <input type="file" id="fSel" accept="image/*" capture="user" class="hide"><input type="file" id="fDoc" accept="image/*" class="hide"> <input type="file" id="fVer" accept="image/*" class="hide"><input type="file" id="fCom" accept="image/*" class="hide"><input type="file" id="fFt" accept="image/*" multiple class="hide">
+  <input type="file" id="fSel" accept="image/*" capture="user" class="hide"><input type="file" id="fDoc" accept="image/*" class="hide"> <input type="file" id="fVer" accept="image/*" class="hide"><input type="file" id="fCom" accept="image/*" class="hide"><input type="file" id="fLic" accept="image/*" class="hide"><input type="file" id="fFt" accept="image/*" multiple class="hide">
   ${nav(true)}</div>`;
   const pick=(btn,inp,cb)=>{$(btn).onclick=()=>$(inp).click();$(inp).onchange=async e=>{for(const f of [...e.target.files])cb(await shrink(f))}};
   pick('#pSel','#fSel',d=>{F.selfie=d;$('#iSel').src=d});pick('#pDoc','#fDoc',d=>{F.documento=d;$('#iDoc').src=d});
   pick('#pVer','#fVer',d=>{F.verso=d;$('#iVer').src=d});pick('#pCom','#fCom',d=>{F.comprovante=d;$('#iCom').src=d});
+  if($('#pLic'))pick('#pLic','#fLic',d=>{F.licenca=d;$('#iLic').src=d});
   pick('#pFt','#fFt',d=>{if(F.fotos.length<3){F.fotos.push(d);$('#th').innerHTML=F.fotos.map(f=>`<img src="${f}">`).join('')}});
   $('#bk').onclick=()=>{step=2;render()};$('#nx').onclick=()=>{if(!F.selfie)return err('Tire a selfie.');if(!F.documento)return err('Envie a foto do documento.');if(!F.verso)return err('Envie o verso do documento.');if(!F.comprovante)return err('Envie o comprovante de endereço.');step=4;render()}}
   if(step===4){app.innerHTML=`<h1>Último passo</h1><p class="sub">Sua chave Pix, sua senha e o termo de parceria.</p>${bar()}
@@ -203,20 +205,26 @@ function render(){
   <label>Termo de parceria</label>
   <div class="termo">
   <p>A URGI Serviços é operada por <b>RVC VENDAS LTDA</b>, CNPJ 66.927.529/0001-63 ("URGI").</p>
-  <h3>1. Quem é o parceiro</h3>O parceiro é um profissional autônomo, MEI ou empresa, que presta serviços por conta própria, com as próprias ferramentas. Não existe vínculo de emprego com a URGI.
-  <h3>2. Liberdade</h3>Você escolhe se aceita ou recusa qualquer chamado, quando quer ficar disponível e onde atende. Não há horário, escala, meta ou exclusividade. Você pode atender por outros meios e pode encerrar a parceria quando quiser.
-  <h3>3. Como funciona o chamado</h3>A URGI recebe o pedido do cliente, combina o preço e envia o chamado aos parceiros da região. Quem aceita primeiro realiza o serviço, aceita a ordem de serviço com CPF e rubrica e registra fotos e a conclusão no app.
-  <h3>4. Pagamento</h3>O cliente paga à URGI. O repasse combinado no chamado é pago ao parceiro na chave Pix informada, depois da conclusão confirmada. O parceiro não cobra o cliente diretamente pelos chamados da URGI.
-  <h3>5. Clientes da URGI</h3>Não há exclusividade: o parceiro pode ter os próprios clientes e atender por outras empresas e aplicativos, sem pedir autorização. O único compromisso é com o cliente que ele conheceu por um chamado da URGI: por 12 meses, novos serviços do mesmo tipo para esse cliente passam pela URGI. Isso não vale para quem já era cliente do parceiro antes do chamado. Se o parceiro fechar por fora, paga à URGI uma multa igual ao valor desse serviço, e a parceria pode ser encerrada.
-  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. Se a URGI pagar o conserto de um dano causado pelo parceiro, ela guarda o recibo e cobra dele o valor comprovado. As condições completas estão em cada ordem de serviço. Reclamações graves podem encerrar a parceria.
-  <h3>7. Dados pessoais (LGPD)</h3>Seus dados e fotos são usados só para homologação, segurança do cliente (nome e foto mostrados antes da visita), pagamentos e registro dos atendimentos. Você pode pedir a exclusão pelo WhatsApp da URGI. Ordens de serviço, pagamentos e reclamações ficam guardados pelo tempo necessário para cumprir a lei e defender direitos.
+  <h3>1. Quem é o parceiro</h3>Profissional ou empresa que presta serviços por conta própria, com as próprias ferramentas, e assume os custos e os riscos da sua atividade. Não existe vínculo de emprego, sociedade nem representação entre o parceiro e a URGI.
+  <h3>2. Liberdade</h3>O parceiro escolhe se aceita, recusa ou propõe outro valor, quando fica disponível, onde atende e como faz o serviço. Não há horário, escala, meta, exclusividade nem punição por recusar. Pode ter ajudantes, por sua conta e responsabilidade, e atender por outros meios, inclusive concorrentes. Qualquer lado pode encerrar a parceria quando quiser, e o que já foi feito é pago.
+  <h3>3. Habilitação</h3>O parceiro declara que sabe fazer os serviços que marcou e que tem as licenças, os registros e os cursos exigidos por lei. Dedetização só é aceita de empresa com licença sanitária e responsável técnico. Se uma licença vencer, o parceiro deixa de aceitar esse serviço.
+  <h3>4. Chamados</h3>A URGI recebe o pedido do cliente, combina o preço e oferece o serviço aos parceiros. Cada serviço tem uma ordem própria, aceita com CPF e rubrica, com as condições completas.
+  <h3>5. Pagamento e nota fiscal</h3>O cliente paga à URGI. O repasse combinado é pago no Pix informado, depois da conclusão confirmada e do envio da nota fiscal do parceiro para a RVC VENDAS LTDA. Cada lado paga os próprios impostos. Quando a lei mandar a URGI descontar ou recolher algum valor, o desconto aparece para o parceiro.
+  <h3>6. Clientes da URGI</h3>Não há exclusividade: o parceiro pode ter os próprios clientes e atender por outras empresas e aplicativos, sem pedir autorização. O único compromisso é com o cliente que ele conheceu por um chamado da URGI: por 12 meses, novos serviços do mesmo tipo para esse cliente passam pela URGI. Isso não vale para quem já era cliente do parceiro antes do chamado. Se o parceiro fechar por fora, paga à URGI uma multa igual ao valor desse serviço, e a parceria pode ser encerrada.
+  <h3>7. Garantia</h3>O serviço tem garantia de 30 dias para o cliente, sem reduzir os prazos do Código de Defesa do Consumidor. Se o mesmo problema voltar por causa do serviço, o parceiro que fez volta para corrigir sem custo.
+  <h3>8. Danos</h3>O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. Se a URGI pagar o conserto de um dano causado pelo parceiro, ela guarda o recibo e cobra dele o valor comprovado.
+  <h3>9. Segurança e respeito</h3>O parceiro usa os equipamentos de proteção do seu ofício, não atende sob efeito de álcool ou drogas, só entra na casa com um adulto responsável e trata o cliente sem ofensa, assédio ou discriminação. Reclamações graves podem encerrar a parceria, depois de ouvida a versão dele.
+  <h3>10. Dados do cliente</h3>Nome, endereço e telefone servem só para o atendimento. É proibido guardar para outro uso, divulgar ou repassar.
+  <h3>11. Dados do parceiro (LGPD)</h3>Seus dados, documentos e fotos são usados para conferir a identidade, dar segurança ao cliente (nome e foto mostrados antes da visita), pagar, cumprir a lei e defender direitos. Só a central vê os documentos. Você pode pedir acesso, correção ou exclusão pelo WhatsApp da URGI. Ordens de serviço, pagamentos e reclamações ficam guardados pelo tempo necessário para cumprir a lei e defender direitos.
+  <h3>12. Registro</h3>Os dois lados reconhecem como válido o aceite eletrônico feito com CPF, senha, rubrica, fotos, data, hora e endereço de internet. Mudanças neste termo são avisadas no app e valem só para os serviços aceitos depois do aviso.
+  <h3>13. Conflitos</h3>Primeiro tentamos resolver conversando. Se não der, vale o foro de Guarulhos, SP, salvo quando a lei garantir outro.
   </div>
   <label class="chk"><input type="checkbox" id="ac">Li e aceito o termo de parceria e confirmo que as informações são verdadeiras.</label>
   ${nav(true)}</div>`;
   verSenha();$('#bk').onclick=()=>{F.pix=$('#pix').value;step=3;render()};
   $('#nx').onclick=async()=>{F.pix=$('#pix').value.trim();if(!F.pix)return err('Informe sua chave Pix.');const SEN=$('#sen').value;if(SEN.length<6)return err('Crie uma senha com pelo menos 6 letras ou números.');if(!$('#ac').checked)return err('Aceite o termo para continuar.');
     const b=$('#nx');b.disabled=true;b.textContent='Enviando...';err('');
-    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,verso:F.verso,comprovante:F.comprovante,fotos:F.fotos,senha:SEN,termo:true}});
+    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,verso:F.verso,comprovante:F.comprovante,licenca:F.licenca||null,fotos:F.fotos,senha:SEN,termo:true}});
       if(!r.ok){if(/verso|comprovante|selfie|Foto/i.test(r.erro||'')){step=3;render();scrollTo(0,0);return err(r.erro+'.')}b.disabled=false;b.textContent='Enviar cadastro';return err(r.erro||'Não foi possível enviar.')}
       try{sessionStorage.removeItem('urgi_rasc')}catch(e){}
       TOKEN=r.token;ls.set('urgi_token',TOKEN);render()}catch(e){b.disabled=false;b.textContent='Enviar cadastro';err('Falha de conexão. Tente de novo.')}}}
@@ -251,7 +259,7 @@ async function home(){
   if(!ME){ls.set('urgi_token','');TOKEN=null;return render()}
   if(ME.trocar)return novaSenha('Escolha sua senha','Da próxima vez, entre só com o CPF e essa senha.',false);
   if(!ME.tem_senha)return novaSenha('Crie sua senha','Com ela você entra no app quando quiser, em qualquer celular, usando o seu CPF.',false);
-  const stMap={analise:['#f59e0b','Em análise','Recebemos seu cadastro. A URGI analisa seus dados e avisa no WhatsApp quando estiver homologado.'],homologado:['#16a34a','Homologado','Você já pode receber chamados. Ligue "Estou disponível" quando quiser pegar chamados.'],pendente:['#f97316','Pendência','Falta algo no seu cadastro.'],bloqueado:['#b42318','Bloqueado','Seu cadastro não está ativo. Fale com a URGI.']};
+  const stMap={analise:['#f59e0b','Em análise','Recebemos seu cadastro. A URGI confere e avisa você por aqui. Ligue os avisos para saber na hora.'],homologado:['#16a34a','Aprovado','Você já pode receber chamados. Ligue "Estou disponível" quando quiser pegar chamados.'],pendente:['#c2410c','Falta pouco','Mande o que falta aqui embaixo. Depois a URGI confere e avisa você.'],bloqueado:['#b42318','Bloqueado','Seu cadastro não está ativo. Fale com a URGI.']};
   const s=stMap[ME.status]||stMap.analise;
   $('#hdrSt').textContent=ME.nome.split(' ')[0];
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -259,6 +267,7 @@ async function home(){
   app.innerHTML=`<div class="abas" role="tablist">${[['servicos','Serviços'],['ganhos','Ganhos'],['conta','Conta']].map(([k,t])=>`<button role="tab" aria-selected="${aba===k}" class="${aba===k?'on':''}" data-aba="${k}">${t}</button>`).join('')}</div>
   <section id="a-servicos" class="${ab('servicos')}">
   ${ME.status==='homologado'&&!ME.obs_status?'':`<div class="card"><div class="st"><span class="dot" style="background:${s[0]}"></span><div><span class="badge" style="background:${s[0]}22;color:${s[0]}">${s[1]}</span></div></div><p class="sub" style="margin:10px 0 0">${esc(ME.obs_status||s[2])}</p></div>`}
+  ${ME.status==='pendente'?'<div class="card" id="pend"></div>':''}
   ${standalone?'':`<div class="inst">${IOS?`<b>Instale o app no iPhone</b><br>1. No Safari, toque em Compartilhar › <b>Adicionar à Tela de Início</b>.<br>2. Abra a URGI pelo ícone novo.<br>3. Toque em <b>Já tenho cadastro</b> e entre com seu CPF e sua senha.`:`<b>Instale o app no seu celular</b><br>Ele abre direto da tela inicial e avisa quando chegar chamado.<button class="btn org hide" id="bInst" style="margin-top:12px">Instalar app</button><div id="tInst" style="margin-top:8px">Abra este link no <b>Chrome</b>, toque em ⋮ e em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div>`}</div>`}
   <div class="card hide" id="avisos"></div>
   ${ME.status==='homologado'?`<div class="card tog"><div><h2 style="margin:0">Estou disponível</h2><div class="hint" id="avTxt">${ME.disponivel?'Recebendo chamados perto de você':'Desligado: você não recebe chamados'}</div></div><button class="sw ${ME.disponivel?'on':''}" id="sw" aria-label="Disponível"></button></div>
@@ -266,11 +275,12 @@ async function home(){
   <section id="a-ganhos" class="${ab('ganhos')}"><div class="empty">Carregando...</div></section>
   <section id="a-conta" class="${ab('conta')}"><div class="card"><h2>${esc(ME.nome)}</h2><div class="chips">${(ME.servicos||[]).map(x=>`<label class="on" style="cursor:default">${esc(x)}</label>`).join('')}</div><div class="hint" style="margin-top:10px">${esc(ME.bairro||'')} · ${esc(ME.cidade||'')} · até ${ME.raio_km} km</div></div>
   <button class="btn sec" id="mSen">Trocar senha</button>
-  ${WA?`<a class="btn sec" href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Sou parceiro da URGI ('+ME.nome+') e preciso de ajuda.')}" target="_blank" style="text-decoration:none;margin-top:10px">Falar com a central</a>`:''}
+  <div class="card" style="margin-top:14px"><h2>Dúvidas</h2>${FAQ.map(f=>`<details style="border-top:1px solid var(--line);padding:12px 0"><summary style="font-weight:700;font-size:15px;cursor:pointer;min-height:24px">${f[0]}</summary><p class="hint" style="font-size:14px;line-height:1.5">${f[1]}</p></details>`).join('')}</div>
+  ${WA&&(ME.em_servico||ME.status==='bloqueado')?`<a class="btn sec" href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Sou parceiro da URGI ('+ME.nome+') e preciso de ajuda.')}" target="_blank" style="text-decoration:none">Falar com a URGI</a>`:''}
   <button class="lk" id="sair" style="width:100%;margin-top:10px">Sair deste aparelho</button></section>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;document.querySelectorAll('[data-aba]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});['servicos','ganhos','conta'].forEach(k=>$('#a-'+k).classList.toggle('hide',k!==aba));if(aba==='ganhos')ganhos()});
   if(aba==='ganhos')ganhos();
-  botaoInst();
+  botaoInst();if($('#pend'))pendencia();
   $('#mSen').onclick=()=>novaSenha('Trocar senha','Os outros aparelhos onde você entrou vão pedir a senha nova.',true);
   $('#sair').onclick=async()=>{if(!confirm('Sair deste aparelho? Para voltar, use o CPF e a senha.'))return;try{const rg=await navigator.serviceWorker.getRegistration(),sub=rg&&await rg.pushManager.getSubscription();if(sub){await rpc('urgi_push_remover',{p_token:TOKEN,p_endpoint:sub.endpoint});await sub.unsubscribe()}}catch(e){}if(ME.disponivel)await rpc('urgi_disponivel',{p_token:TOKEN,p_on:false,p_lat:null,p_lng:null}).catch(()=>{});stopGeo();clearInterval(poll);ls.set('urgi_token','');TOKEN=null;ME=null;GA=null;$('#hdrSt').textContent='';entrar()};
   avisos();
@@ -279,6 +289,13 @@ async function home(){
   if(ME.disponivel)startGeo();
   loadCh();clearInterval(poll);poll=setInterval(loadCh,20000);
 }
+const PD={cnpj:['Seu CNPJ','cnpj'],selfie:['Selfie nova','Rosto visível, sem óculos escuros'],documento:['Frente do documento','RG ou CNH, inteiro e legível'],verso:['Verso do documento','O outro lado do mesmo documento'],comprovante:['Comprovante de endereço','Conta recente de luz, água ou internet'],licenca:['Licença sanitária','Da empresa de dedetização']};
+function pendencia(){const L=(ME.pendencias||[]).filter(k=>PD[k]),N={};if(!L.length){$('#pend').remove();return}
+  $('#pend').innerHTML=`<h2>O que falta</h2>${L.map(k=>k==='cnpj'?`<label for="xC">Seu CNPJ</label><input id="xC" inputmode="numeric"><p class="hint">É com ele que você emite a nota para receber. Não tem? Abra o MEI de graça em <a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor" target="_blank" rel="noreferrer" style="color:var(--ac);font-weight:700">gov.br/mei</a> e volte aqui.</p>`:`<div class="ph" data-px="${k}"><img alt=""><div><b>${PD[k][0]}</b><span>${PD[k][1]}</span></div><input type="file" accept="image/*" class="hide"></div>`).join('')}<div id="err" class="err" role="alert"></div><button class="btn org" id="xE" style="margin-top:14px">Enviar</button>`;
+  if($('#xC'))mask($('#xC'),mCNPJ);document.querySelectorAll('[data-px]').forEach(d=>{const i=d.querySelector('input');d.onclick=()=>i.click();i.onclick=e=>e.stopPropagation();i.onchange=async()=>{if(i.files[0]){N[d.dataset.px]=await shrink(i.files[0]);d.querySelector('img').src=N[d.dataset.px]}}});
+  $('#xE').onclick=async()=>{const c=$('#xC')?onlyD($('#xC').value):'';if(c&&c.length!==14)return err('CNPJ incompleto. Confira os números.');if(!c&&!Object.keys(N).length)return err('Mande pelo menos um item.');const p={...N};if(c){p.cnpj=c;try{const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);if(r.ok){const j=await r.json();if(j.descricao_situacao_cadastral&&j.descricao_situacao_cadastral!=='ATIVA')return err('Esse CNPJ não está ativo na Receita.');p.empresa=j.nome_fantasia||j.razao_social}}catch(e){}}
+    const r=await tenta($('#xE'),()=>rpc('urgi_corrigir',{p_token:TOKEN,p}));if(r.ok){await home();alertBox(r.faltam.length?'Recebido. Ainda falta um item.':'Recebido. Agora é só esperar a conferência.',1)}}}
+const FAQ=[['Quanto tempo demora a aprovação?','A URGI confere os seus dados e avisa no app. Ligue os avisos para saber na hora.'],['Quanto eu pago para ser parceiro?','Nada. Não tem mensalidade nem taxa de cadastro.'],['Como recebo os serviços?','Ligue "Estou disponível". Quando houver um serviço perto de você, chega um aviso com o valor do repasse. Você escolhe se aceita.'],['Posso recusar?','Pode, quantas vezes quiser, sem punição.'],['O valor não compensa ou o serviço é diferente. E agora?','Abra a ordem e toque em "Pedir outro valor". Só comece depois que a atualização aparecer.'],['Quando e como recebo?','Depois do serviço concluído, do pagamento do cliente e do envio da sua nota fiscal, no Pix do cadastro. Acompanhe em Ganhos.'],['Preciso de CNPJ?','Sim, para emitir a nota do seu repasse. O MEI é gratuito e se abre pela internet.'],['Posso continuar com os meus clientes?','Pode. Não há exclusividade.'],['Esqueci a senha','Na tela de entrar, toque em "Esqueci a senha ou tenho um código".']];
 async function ganhos(){
   const el=$('#a-ganhos');try{GA=await rpc('urgi_ganhos',{p_token:TOKEN})}catch(e){if(!GA){el.innerHTML='<div class="empty">Sem conexão. Tente de novo em instantes.</div>';return}}
   const so=a=>a.reduce((x,g)=>x+Number(g.valor),0),ref=g=>new Date(g.pago_em||g.em),R=GA.filter(g=>g.situacao==='recebido'),AR=GA.filter(g=>g.situacao==='a_receber'||g.situacao==='aguardando');
