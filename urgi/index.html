@@ -88,7 +88,7 @@ let TOKEN=ls.get('urgi_token');
 /* ================= CADASTRO ================= */
 const F={tipo:'autonomo',servicos:[],raio_km:10,fotos:[]};
 let step=0;
-const VER='9';
+const VER='10';
 /* texto do cadastro sobrevive a uma recarga da página; fotos não são guardadas */
 const RASC=['nome','cpf','nasc','telefone','email','tipo','cnpj','empresa','servicos','experiencia','cep','num','rua','bairro','cidade','lat','lng','raio_km','pix'];
 const guarda=()=>{try{const o={step:Math.min(step,3)};RASC.forEach(k=>o[k]=F[k]);sessionStorage.setItem('urgi_rasc',JSON.stringify(o))}catch(e){}};
@@ -211,7 +211,7 @@ function render(){
   <h3>4. Chamados</h3>A URGI recebe o pedido do cliente, combina o preço e oferece o serviço aos parceiros. Cada serviço tem uma ordem própria, aceita com CPF e rubrica, com as condições completas.
   <h3>5. Pagamento e nota fiscal</h3>O cliente paga à URGI. O repasse combinado é pago no Pix informado, depois da conclusão confirmada e do envio da nota fiscal do parceiro para a RVC VENDAS LTDA. Cada lado paga os próprios impostos. Quando a lei mandar a URGI descontar ou recolher algum valor, o desconto aparece para o parceiro.
   <h3>6. Clientes da URGI</h3>Não há exclusividade: o parceiro pode ter os próprios clientes e atender por outras empresas e aplicativos, sem pedir autorização. O único compromisso é com o cliente que ele conheceu por um chamado da URGI: por 12 meses, novos serviços do mesmo tipo para esse cliente passam pela URGI. Isso não vale para quem já era cliente do parceiro antes do chamado. Se o parceiro fechar por fora, paga à URGI uma multa igual ao valor desse serviço, e a parceria pode ser encerrada.
-  <h3>7. Garantia</h3>O serviço tem garantia de 30 dias para o cliente, sem reduzir os prazos do Código de Defesa do Consumidor. Se o mesmo problema voltar por causa do serviço, o parceiro que fez volta para corrigir sem custo.
+  <h3>7. Garantia</h3>O serviço tem garantia de 90 dias para o cliente, sem reduzir os prazos do Código de Defesa do Consumidor. Se o mesmo problema voltar por causa do serviço, o parceiro que fez volta para corrigir sem custo.
   <h3>8. Danos</h3>O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. Se a URGI pagar o conserto de um dano causado pelo parceiro, ela guarda o recibo e cobra dele o valor comprovado.
   <h3>9. Segurança e respeito</h3>O parceiro usa os equipamentos de proteção do seu ofício, não atende sob efeito de álcool ou drogas, só entra na casa com um adulto responsável e trata o cliente sem ofensa, assédio ou discriminação. Reclamações graves podem encerrar a parceria, depois de ouvida a versão dele.
   <h3>10. Dados do cliente</h3>Nome, endereço e telefone servem só para o atendimento. É proibido guardar para outro uso, divulgar ou repassar.
