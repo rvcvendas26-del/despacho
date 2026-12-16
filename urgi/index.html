@@ -174,11 +174,11 @@ function render(){
   <p>A URGI Serviços é operada por <b>RVC VENDAS LTDA</b>, CNPJ 66.927.529/0001-63 ("URGI").</p>
   <h3>1. Quem é o parceiro</h3>O parceiro é um profissional autônomo, MEI ou empresa, que presta serviços por conta própria, com as próprias ferramentas. Não existe vínculo de emprego com a URGI.
   <h3>2. Liberdade</h3>Você escolhe se aceita ou recusa qualquer chamado, quando quer ficar disponível e onde atende. Não há horário, escala, meta ou exclusividade. Você pode atender por outros meios e pode encerrar a parceria quando quiser.
-  <h3>3. Como funciona o chamado</h3>A URGI recebe o pedido do cliente, combina o preço e envia o chamado aos parceiros da região. Quem aceita primeiro realiza o serviço, registra fotos e a conclusão no app.
+  <h3>3. Como funciona o chamado</h3>A URGI recebe o pedido do cliente, combina o preço e envia o chamado aos parceiros da região. Quem aceita primeiro realiza o serviço, aceita a ordem de serviço com CPF e rubrica e registra fotos e a conclusão no app.
   <h3>4. Pagamento</h3>O cliente paga à URGI. O repasse combinado no chamado é pago ao parceiro na chave Pix informada, depois da conclusão confirmada. O parceiro não cobra o cliente diretamente pelos chamados da URGI.
   <h3>5. Clientes da URGI</h3>Por 12 meses após cada chamado, o parceiro não oferece serviços diretamente aos clientes atendidos pela URGI sem passar pela URGI. O descumprimento gera multa de 10 vezes o valor do chamado e o desligamento da rede.
-  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. Avaliações ruins ou reclamações graves podem levar ao desligamento.
-  <h3>7. Dados pessoais (LGPD)</h3>Seus dados e fotos são usados só para homologação, segurança do cliente (nome e foto mostrados antes da visita) e pagamentos. Você pode pedir a exclusão a qualquer momento pelo WhatsApp da URGI.
+  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. As condições completas estão em cada ordem de serviço. Reclamações graves podem levar ao desligamento.
+  <h3>7. Dados pessoais (LGPD)</h3>Seus dados e fotos são usados só para homologação, segurança do cliente (nome e foto mostrados antes da visita), pagamentos e registro dos atendimentos. Você pode pedir a exclusão pelo WhatsApp da URGI. Ordens de serviço, pagamentos e reclamações ficam guardados pelo tempo necessário para cumprir a lei e defender direitos.
   </div>
   <label class="chk"><input type="checkbox" id="ac">Li e aceito o termo de parceria e confirmo que as informações são verdadeiras.</label>
   ${nav(true)}</div>`;
@@ -247,13 +247,11 @@ async function loadCh(){
   if(!CH.length){el.innerHTML='<div class="empty">Nenhum chamado agora. Deixe "Estou disponível" ligado para receber.</div>';return}
   el.innerHTML=CH.map(c=>`<div class="card ch ${c.meu?'meu':''}"><div class="top"><div><span class="badge" style="background:${c.meu?'#16a34a22':'#FF6A1F22'};color:${c.meu?'#16a34a':'#c2410c'}">${c.meu?(c.status==='concluido'?'Concluído':'Seu chamado'):'Novo chamado'}</span><br><b class="sv">${esc(c.servico)}</b></div><div class="val">${brl(c.valor_repasse)}</div></div>
   <div class="meta">${esc(c.codigo)} · ${esc(c.bairro||'')}${c.cidade?', '+esc(c.cidade):''}${c.dist_km!=null?' · '+String(c.dist_km).replace('.',',')+' km de você':''}<br>${esc(c.descricao||'')}
-  ${c.meu?`<br><b>Cliente:</b> ${esc(c.cliente_nome||'')}<br><b>Endereço:</b> ${esc(c.endereco||'')}`:''}</div>
-  ${!c.meu?`<button class="btn org" data-ac="${c.id}">Aceitar chamado</button>`:c.status!=='concluido'?`<div class="row"><a class="btn sec" style="text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat&&c.lng?c.lat+','+c.lng:encodeURIComponent(c.endereco||'')}">Rota</a><button class="btn ok" data-cc="${c.id}">Concluí</button></div>`:''}</div>`).join('');
-  el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Aceitando...';const r=await rpc('urgi_aceitar',{p_token:TOKEN,p_chamado:+b.dataset.ac});if(!r.ok)alertBox(r.erro);loadCh()});
-  el.querySelectorAll('[data-cc]').forEach(b=>b.onclick=async()=>{if(!confirmBox())return;b.disabled=true;await rpc('urgi_concluir',{p_token:TOKEN,p_chamado:+b.dataset.cc});loadCh()});
+  ${c.meu&&c.aceita?`<br><b>Cliente:</b> ${esc(c.cliente_nome||'')}<br><b>Endereço:</b> ${esc(c.endereco||'')}`:''}</div>
+  ${!c.meu?`<button class="btn org" data-ac="${c.id}">Aceitar chamado</button>`:c.ordem?`<a class="btn ${c.aceita||c.status==='concluido'?'sec':'org'}" style="text-decoration:none" href="ordem/?t=${c.ordem}">${c.status==='concluido'?'Ver ordem de serviço':c.aceita?'Endereço, fotos e conclusão':'Aceitar a ordem e ver o endereço'}</a>`:''}</div>`).join('');
+  el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Aceitando...';const r=await rpc('urgi_aceitar',{p_token:TOKEN,p_chamado:+b.dataset.ac});if(!r.ok)alertBox(r.erro);await loadCh();const k=CH.find(x=>x.id===+b.dataset.ac);if(r.ok&&k&&k.ordem)location.href='ordem/?t='+k.ordem});
 }
 function alertBox(m){const d=document.createElement('div');d.className='err';d.style.cssText='display:block;position:fixed;left:16px;right:16px;bottom:24px;z-index:99';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
-function confirmBox(){return window.confirm('Confirmar que o serviço foi concluído?')}
 render();
 </script>
 </body>
