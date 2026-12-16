@@ -123,7 +123,9 @@ const pos=p=>live(p)&&p.loc_lat?[p.loc_lat,p.loc_lng]:(p.lat?[p.lat,p.lng]:null)
 const eta=km=>Math.max(3,Math.round(km*1.35/24*60));
 const fone=t=>{t=String(t||'').replace(/\D/g,'');return t.length<=11?'55'+t:t};
 
+async function verWa(){try{const j=await fin('conta',{});WAON=!!j.wa;load.wa=1}catch(e){}}
 async function load(){
+  if(!load.wa)verWa();
   try{const j=await api('painel');if(!j.ok)return;P=j.parceiros;C=j.chamados;draw()}catch(e){}
 }
 function draw(){
@@ -138,7 +140,7 @@ function draw(){
   $('#nCh').textContent=C.filter(c=>['aberto','ofertado'].includes(c.status)).length;
   $('#nDisp').textContent=P.filter(live).length;
   $('#nAn').textContent=P.filter(p=>p.status==='analise').length;
-  const cur=$('#drawer').dataset.view;if(cur&&$('#drawer').classList.contains('open')&&!$('#drawer').contains(document.activeElement)){const [v,id]=cur.split(':');if(v==='c'&&!($('#fBox')&&$('#fBox').innerHTML)&&!($('#txF')&&$('#txF').innerHTML))showC(+id,true);if(v==='s')servicos()}
+  const cur=$('#drawer').dataset.view;if(cur&&$('#drawer').classList.contains('open')&&!$('#drawer').contains(document.activeElement)){const [v,id]=cur.split(':');if(v==='c'&&!($('#fBox')&&$('#fBox').innerHTML)&&!($('#txN')&&($('#txN').value||$('#txT').value)))showC(+id,true);if(v==='s')servicos()}
 }
 function open(t,html,view){$('#dT').textContent=t;$('#dB').innerHTML=html;$('#drawer').dataset.view=view||'';$('#dB').scrollTop=0;nav(view);$('#drawer').classList.add('open');document.body.classList.add('dopen')}
 function close(){$('#drawer').classList.remove('open');document.body.classList.remove('dopen');$('#drawer').dataset.view='';nav('');lyR.clearLayers();placing=null;if(tmp){map.removeLayer(tmp);tmp=null}}
@@ -156,29 +158,41 @@ function etapaPg(c){const falta=c.valor_cliente-c.valor_pago;
   if(c.quitado_em)return ['#16a34a','Pago por completo',c.repasse_pago_em?'Repasse ao técnico feito em '+new Date(c.repasse_pago_em).toLocaleDateString('pt-BR')+'.':'Falta repassar '+brl(c.valor_repasse)+' ao técnico.'];
   if(c.cobrar_final_em)return ['#FF6A1F','Aguardando o pagamento final de '+brl(falta),'O link do cliente já mostra o botão de pagar.'];
   return ['#16a34a',c.sinal_pago_em&&c.orc_versao>1?'Valor final aprovado':c.valor_sinal>0?'Visita paga e liberada':'Aprovado sem visita paga',(c.status==='concluido'?'O parceiro avisou que terminou. ':'')+'Mudou o valor no local? Edite antes de concluir.']}
-function waCli(c){
+let WAON=false;
+/* com número ligado envia daqui mesmo; sem número, abre o WhatsApp com a mensagem pronta */
+async function mandar(c,tel,texto,para,quem){
+  const abre=()=>{location.href='https://wa.me/'+(tel?fone(tel):'')+'?text='+encodeURIComponent(texto)};
+  if(!WAON||!tel)return abre();
+  toast('Enviando para '+quem+'...');
+  const chama=b=>fetch(SB+'/rest/v1/rpc/urgi_enviar',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:AK,p:b})}).then(r=>r.json());
+  try{const j=await chama({id:c.id,tel,texto,para});if(j.erro==='sem_numero'){WAON=false;return abre()}if(!j.ok)return toast(j.erro||'Não deu para enviar.');
+    for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,1500));const k=await chama({req:j.req});if(k.situacao==='enviado')return toast('✅ Enviado para '+quem);if(k.situacao==='falhou')return toast('Não foi enviado. Confira o número e tente de novo.');if(k.situacao==='duvida')break}
+    toast('O WhatsApp não confirmou o envio. Confira a conversa antes de mandar de novo.')}catch(e){toast('Sem conexão. Confira a conversa antes de mandar de novo.')}}
+const mandaCli=c=>mandar(c,c.cliente_tel,msgCli(c),'cliente',(c.cliente_nome||'o cliente').split(' ')[0]);
+function msgCli(c){
   const rs=brl(c.valor_cliente-c.valor_pago);
   const txt=c.visita_encerrada_em?`Sua visita foi encerrada. O registro está aqui:`:c.quitado_em?`Pagamento recebido, obrigado! Seu comprovante e sua garantia de 30 dias estão aqui:`:c.cobrar_final_em?`Serviço concluído! ${c.valor_pago>0?`Já descontamos os ${brl(c.valor_pago)} que você pagou. `:''}Falta ${rs}. Pague por Pix ou cartão aqui:`:c.orc_status==='enviado'&&c.sinal_pago_em?`O técnico avaliou no local e o valor final ficou em ${brl(c.valor_cliente)}. Confira e aprove para ele começar:`:c.orc_status==='enviado'||c.valor_pago<c.valor_sinal?`Sua ordem de serviço de ${c.servico} está pronta, com valor previsto de ${brl(c.valor_cliente)}. ${c.valor_sinal>0?`A visita é ${brl(c.valor_sinal)} e é descontada se você fechar o serviço. `:''}Confirme aqui:`:c.orc_versao>1?`Valor final aprovado. Acompanhe aqui:`:`Recebemos seu pagamento e a visita está confirmada. Em breve o técnico chega até você. Acompanhe aqui:`;
   const seg=c.visita_encerrada_em?'':c.quitado_em?`\n\nSe o problema voltar em até 30 dias, é só chamar a URGI. A garantia vale porque você fechou com a gente.`:c.cobrar_final_em?`\n\nPague só por este link. É ele que registra o serviço e libera a sua garantia de 30 dias.`:c.orc_status==='enviado'&&c.sinal_pago_em?`\n\nAprovando por aqui, o valor fica registrado e você tem garantia de 30 dias. Não combine valor nem pague direto ao técnico: por fora, a URGI não tem como garantir o serviço.`:c.sinal_pago_em?`\n\nImportante: qualquer valor ou serviço a mais é combinado com a URGI, nunca direto com o técnico. Fechando por fora, você perde a garantia de 30 dias e o nosso suporte.`:`\n\nCom a URGI você tem técnico identificado, valor por escrito, garantia de 30 dias e suporte até o fim.`;
   const msg=`Olá${c.cliente_nome?', '+c.cliente_nome.split(' ')[0]:''}! Aqui é da URGI. ${txt}\n${linkCli(c)}${seg}`;
-  return `https://wa.me/${fone(c.cliente_tel)}?text=${encodeURIComponent(msg)}`}
-function resumoTec(c,nome,app){return encodeURIComponent(`Olá${nome?', '+nome.split(' ')[0]:''}! Aqui é da URGI. Tem uma visita disponível:\n\n*${c.servico}* · ${c.codigo}\n📍 ${[c.bairro,c.cidade].filter(Boolean).join(', ')}\n📝 ${c.orc_texto||c.descricao||'A confirmar no local'}\n💰 Repasse previsto: ${c.valor_repasse!=null?brl(c.valor_repasse):'a combinar'}${c.sinal_pago_em?'\n✅ Visita já paga pelo cliente':''}\n\nO valor é uma prévia. Confira no local se é isso mesmo. Se mudar, fale com a URGI antes de começar, porque o cliente precisa aprovar o valor novo.\nO cliente paga sempre à URGI.\n\n${app?'Se quiser pegar, aceite pelo app para ver o endereço: '+APP:'Pode ir? Me responde aqui que eu passo o endereço.'}`)}
-function enderecoTec(c,nome){const d=[c.endereco,c.bairro,c.cidade].filter(Boolean).join(', ');return encodeURIComponent(`Fechado${nome?', '+nome.split(' ')[0]:''}! Segue o atendimento ${c.codigo}:\n\n👤 ${c.cliente_nome||'Cliente'}\n📍 ${d}\n🗺️ https://www.google.com/maps/dir/?api=1&destination=${c.endereco?encodeURIComponent(d):c.lat?c.lat+','+c.lng:encodeURIComponent(d)}\n🔧 ${c.servico}: ${c.orc_texto||c.descricao||'ver no local'}\n💰 Repasse previsto: ${c.valor_repasse!=null?brl(c.valor_repasse):'a combinar'}\n\nChegando lá, avalie e me mande o valor e uma foto antes de começar. Não combine valor nem receba do cliente: o pagamento é sempre com a URGI.`)}
+  return msg}
+function resumoTec(c,nome,app){return `Olá${nome?', '+nome.split(' ')[0]:''}! Aqui é da URGI. Tem uma visita disponível:\n\n*${c.servico}* · ${c.codigo}\n📍 ${[c.bairro,c.cidade].filter(Boolean).join(', ')}\n📝 ${c.orc_texto||c.descricao||'A confirmar no local'}\n💰 Repasse previsto: ${c.valor_repasse!=null?brl(c.valor_repasse):'a combinar'}${c.sinal_pago_em?'\n✅ Visita já paga pelo cliente':''}\n\nO valor é uma prévia. Confira no local se é isso mesmo. Se mudar, fale com a URGI antes de começar, porque o cliente precisa aprovar o valor novo.\nO cliente paga sempre à URGI.\n\n${app?'Se quiser pegar, aceite pelo app para ver o endereço: '+APP:'Pode ir? Me responde aqui que eu passo o endereço.'}`}
+function enderecoTec(c,nome){const d=[c.endereco,c.bairro,c.cidade].filter(Boolean).join(', ');return `Olá${nome?', '+nome.split(' ')[0]:''}! Aqui é da URGI. Segue a sua visita ${c.codigo}:\n\n👤 ${c.cliente_nome||'Cliente'}\n📍 ${d}\n🗺️ https://www.google.com/maps/dir/?api=1&destination=${c.endereco?encodeURIComponent(d):c.lat?c.lat+','+c.lng:encodeURIComponent(d)}\n🔧 ${c.servico}: ${c.orc_texto||c.descricao||'ver no local'}\n💰 Repasse previsto: ${c.valor_repasse!=null?brl(c.valor_repasse):'a combinar'}\n\nChegando lá, avalie e me mande o valor e uma foto antes de começar. Não combine valor nem receba do cliente: o pagamento é sempre com a URGI.`}
 function tecDe(c){const p=P.find(x=>x.id===c.parceiro_id);return p?{nome:p.nome,tel:p.telefone,pix:p.pix}:c.tecnico_nome?{nome:c.tecnico_nome,tel:c.tecnico_tel,pix:c.tecnico_pix}:null}
 function cobranca(c){const e=etapaPg(c),par=tecDe(c);
   const rs=brl(c.valor_cliente-c.valor_pago);
   return `<div class="card"><span class="tag" style="background:${e[0]}22;color:${e[0]}">${esc(e[1])}</span><p class="mut" style="margin-top:6px">${esc(e[2])}</p>
   ${c.orc_versao?`<div class="kv"><span>${c.sinal_pago_em&&c.orc_versao>1||c.cobrar_final_em?'Valor final':'Valor previsto'}</span><b>${brl(c.valor_cliente)}</b><span>Visita</span><b>${c.valor_sinal>0?brl(c.valor_sinal):'Sem cobrança'}</b><span>Já pago</span><b>${brl(c.valor_pago)}</b>${!c.visita_encerrada_em&&!c.quitado_em?`<span>Falta pagar</span><b>${brl(Math.max(0,c.valor_cliente-c.valor_pago))}</b>`:''}<span>Repasse</span><b>${brl(c.valor_repasse)}</b>${c.valor_repasse!=null?`<span>Fica com você</span><b>${brl((c.visita_encerrada_em?c.valor_pago:c.valor_cliente)-c.valor_repasse)} <span class="mut">antes das taxas</span></b>`:''}${(c.quitado_em||c.visita_encerrada_em)&&par?`<span>Pix do técnico</span><b>${esc(par.pix||'—')}</b>`:''}</div>`:''}
   <div class="btns">${c.status!=='cancelado'&&!c.quitado_em&&!c.visita_encerrada_em?`<button class="btn ${c.orc_versao?'sec':''}" data-orc>${c.orc_versao?'Editar ordem de serviço':'Gerar ordem de serviço'}</button>`:''}
-  ${c.orc_versao?`<a class="btn ok" target="_blank" href="${waCli(c)}">Mandar link ao cliente</a><button class="btn sec" data-cop>Copiar link</button>`:''}
+  ${c.orc_versao?`<button class="btn ok" data-mc>Enviar ao cliente</button><button class="btn sec" data-cop>Copiar link</button>`:''}
   ${c.orc_status==='aprovado'&&!c.cobrar_final_em&&!c.visita_encerrada_em&&c.status!=='cancelado'?`<button class="btn org" data-fi>Serviço concluído: cobrar ${rs}</button>`:''}
   ${c.sinal_pago_em&&!c.cobrar_final_em&&!c.visita_encerrada_em&&c.status!=='cancelado'?`<button class="btn sec" data-sv>Cliente não fechou</button>`:''}
   ${c.orc_status==='aprovado'&&!c.quitado_em&&!c.visita_encerrada_em&&c.status!=='cancelado'?`<button class="btn sec" data-man>Recebi por fora</button>`:''}
   ${(c.quitado_em||c.visita_encerrada_em&&c.valor_repasse>0)&&!c.repasse_pago_em?`<button class="btn org" data-rep>Já fiz o repasse</button>`:''}</div><div id="fBox"></div></div>`}
 function ligaCob(c){const B=$('#dB'),x=s=>B.querySelector(s),re=async m=>{if(m)toast(m);await load();showC(c.id,true)};
-  const f=async(a,p,m)=>{const j=await fin(a,{id:c.id,...p});if(!j.ok)return toast(j.erro||'Não deu certo');await re(m)};
+  const f=async(a,p,m,env)=>{const j=await fin(a,{id:c.id,...p});if(!j.ok)return toast(j.erro||'Não deu certo');await re(m);if(env)mandaCli(C.find(x=>x.id===c.id))};
+  if(x('[data-mc]'))x('[data-mc]').onclick=()=>mandaCli(c);
   if(x('[data-cop]'))x('[data-cop]').onclick=()=>navigator.clipboard.writeText(linkCli(c)).then(()=>toast('Link copiado'),()=>toast(linkCli(c)));
-  if(x('[data-fi]'))x('[data-fi]').onclick=()=>{if(confirm('Concluir com o total de '+brl(c.valor_cliente)+'? O cliente vai ver '+brl(c.valor_cliente-c.valor_pago)+' para pagar.'))f('final',{},'Cobrança final liberada. Mande o link ao cliente.')};
+  if(x('[data-fi]'))x('[data-fi]').onclick=()=>{if(confirm('Concluir com o total de '+brl(c.valor_cliente)+'? O cliente vai ver '+brl(c.valor_cliente-c.valor_pago)+' para pagar.'))f('final',{},'',1)};
   if(x('[data-rep]'))x('[data-rep]').onclick=()=>{if(confirm('Confirmar que você já pagou '+brl(c.valor_repasse)+' ao técnico?'))f('repasse',{},'Repasse registrado')};
   if(x('[data-sv]'))x('[data-sv]').onclick=()=>{$('#fBox').innerHTML=`<p class="mut" style="margin-top:10px">O cliente paga só a visita (${brl(c.valor_pago)}). Nada mais é cobrado e não há garantia.</p><label>Quanto você repassa ao técnico pelo deslocamento (R$)</label><input id="vR" inputmode="decimal"><button class="btn org" id="vOk" style="width:100%;margin-top:10px">Encerrar só com a visita</button>`;$('#vOk').onclick=()=>f('so_visita',{repasse:num($('#vR').value)},'Ordem de serviço encerrada')};
   if(x('[data-man]'))x('[data-man]').onclick=()=>{const dv=c.cobrar_final_em?c.valor_cliente-c.valor_pago:c.valor_pago<c.valor_sinal?c.valor_sinal-c.valor_pago:'';$('#fBox').innerHTML=`<label>Valor que você recebeu fora do link (R$)</label><input id="mV" inputmode="decimal" value="${dv===''?'':inp(dv)}"><button class="btn" id="mOk" style="width:100%;margin-top:10px">Registrar recebimento</button>`;$('#mOk').onclick=()=>f('manual',{valor:num($('#mV').value)},'Recebimento registrado')};
@@ -188,8 +202,8 @@ function ligaCob(c){const B=$('#dB'),x=s=>B.querySelector(s),re=async m=>{if(m)t
     <p class="mut" style="margin-top:4px">${pg?'A visita já foi paga e será descontada do valor final.':'A visita é descontada se o cliente fechar. Coloque 0 para atender sem cobrar a visita.'}</p>
     <label>Repasse ao técnico (R$)</label><input id="oR" inputmode="decimal" value="${inp(c.valor_repasse)}">
     ${c.orc_status==='aprovado'?'<p class="mut" style="margin-top:8px">O cliente vai precisar aprovar o valor novo.</p>':''}
-    <button class="btn org" id="oOk" style="width:100%;margin-top:12px">Salvar ordem de serviço</button>`;
-    $('#oOk').onclick=()=>f('orcamento',{texto:$('#oT').value,total:num($('#oV').value),sinal:num($('#oS').value)||0,repasse:num($('#oR').value)},'Salvo. Agora mande o link ao cliente.')};
+    <button class="btn org" id="oOk" style="width:100%;margin-top:12px">Salvar e enviar ao cliente</button>`;
+    $('#oOk').onclick=()=>f('orcamento',{texto:$('#oT').value,total:num($('#oV').value),sinal:num($('#oS').value)||0,repasse:num($('#oR').value)},'',1)};
 }
 function showC(id,quiet){const c=C.find(x=>x.id===id);if(!c)return;
   const rk=ranking(c);const best=rk.find(x=>x.on)||rk[0];const par=P.find(p=>p.id===c.parceiro_id);
@@ -202,42 +216,48 @@ function showC(id,quiet){const c=C.find(x=>x.id===id);if(!c)return;
    <div class="kv"><span>Cliente</span><b>${esc(c.cliente_nome||'—')}</b><span>Telefone</span><b>${esc(c.cliente_tel||'—')}</b><span>Endereço</span><b>${esc(c.endereco||'')}${c.bairro?' · '+esc(c.bairro):''}</b><span>Descrição</span><b>${esc(c.descricao||'—')}</b><span>Cliente paga</span><b>${brl(c.valor_cliente)}</b><span>Repasse</span><b>${brl(c.valor_repasse)}</b>${c.ofertado_para&&c.ofertado_para.length?`<span>Ofertado para</span><b>${c.ofertado_para.map(i=>esc((P.find(p=>p.id===i)||{}).nome||i)).join(', ')}</b>`:''}</div>
    <div class="btns">${c.status==='cancelado'?`<button class="btn sec" data-cs="aberto">Reabrir</button>`:''}${c.status!=='concluido'&&!c.orc_versao?`<button class="btn sec" data-cs="concluido">Marcar concluído</button>`:''}${!['cancelado','concluido'].includes(c.status)?`<button class="btn red" data-cs="cancelado">Cancelar</button>`:''}</div></div>
 `,hB=c.status!=='cancelado'||c.valor_pago>0?cobranca(c):'',hT=`  ${c.status==='cancelado'||c.status==='concluido'&&!tecDe(c)?'':`<h3 style="font-size:17px;margin:4px 0 8px">Técnico</h3>`}
-  ${!pode&&tecDe(c)?`<div class="card"><b style="font-size:16px">${esc(tecDe(c).nome)}</b>${c.status!=='concluido'?`<div class="btns"><a class="btn ok" target="_blank" href="https://wa.me/${tecDe(c).tel?fone(tecDe(c).tel):''}?text=${enderecoTec(c,tecDe(c).nome)}">Mandar endereço</a><button class="btn sec" data-cs="aberto">Trocar técnico</button></div>`:''}</div>`:''}
+  ${!pode&&tecDe(c)?`<div class="card"><b style="font-size:16px">${esc(tecDe(c).nome)}</b>${c.status!=='concluido'?`<div class="btns"><button class="btn ok" data-mt>Enviar de novo</button><button class="btn sec" data-cs="aberto">Trocar técnico</button></div>`:''}</div>`:''}
   ${pode?`${falta?`<div class="card mut">O cliente ainda não pagou a visita. Melhor esperar cair antes de mandar o técnico.</div>`:''}
   ${rk.slice(0,12).map(x=>`<div class="card"><div class="pp"><span style="width:12px;height:12px;border-radius:50%;background:${x.on?'#16a34a':'#9aa3b8'};flex:none"></span><div class="n"><b>${esc(x.p.nome)}</b><span class="mut">${x.km.toFixed(1).replace('.',',')} km · uns ${eta(x.km)} min · ${x.on?'disponível agora':'pelo endereço dele'}${(c.ofertado_para||[]).includes(x.p.id)?' · <b style="display:inline">já recebeu</b>':''}</span></div></div>
-   <div class="btns"><a class="btn org" target="_blank" data-of="${x.p.id}" href="https://wa.me/${fone(x.p.telefone)}?text=${resumoTec(c,x.p.nome,true)}">Mandar resumo</a><button class="btn sec" data-at="${x.p.id}">Ele vai</button></div></div>`).join('')}
-  <div class="card"><b>${rk.length?'Outro técnico':'Nenhum técnico cadastrado para '+esc(c.servico)+' com localização'}</b><p class="mut" style="margin-top:4px">Mande o resumo para qualquer contato seu. Quando ele confirmar, coloque o nome aqui.</p>
-   <div class="btns"><a class="btn org" target="_blank" href="https://wa.me/?text=${resumoTec(c,'',false)}">Mandar resumo</a><button class="btn sec" id="txB">Ele vai</button></div><div id="txF"></div></div>`:''}
+   <div class="btns"><button class="btn org" data-at="${x.p.id}">Enviar serviço</button><button class="btn sec" data-of="${x.p.id}">Perguntar se pode</button></div></div>`).join('')}
+  <div class="card"><b>${rk.length?'Outro técnico':'Nenhum técnico cadastrado para '+esc(c.servico)+' com localização'}</b><p class="mut" style="margin-top:4px">Serve para qualquer contato seu, mesmo sem cadastro.</p>
+   <div class="row"><div><label>Nome (o cliente vê)</label><input id="txN"></div><div><label>WhatsApp dele</label><input id="txT" inputmode="tel"></div></div>
+   <div class="btns"><button class="btn org" id="txO">Enviar serviço</button><button class="btn sec" id="txQ">Perguntar se pode</button></div></div>`:''}
 `;
   // depois da visita liberada, o técnico vem primeiro
   const lib=c.orc_status==='aprovado'&&!falta&&!['concluido','cancelado'].includes(c.status);
   open((c.cliente_nome||c.servico)+' · '+c.codigo,lib?hT+hB+hA:hB+hT+hA,'c:'+c.id);
   ligaCob(c);
-  const def=async d=>{const j=await fin('tecnico',{id:c.id,...d});if(!j.ok)return toast(j.erro);await load();showC(c.id,true);toast('Técnico definido. Agora mande o endereço para ele.')};
-  $('#dB').querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{api('ofertar',{id:c.id,ids:[+b.dataset.of]}).then(load)});
-  $('#dB').querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>def({parceiro_id:+b.dataset.at}));
-  if($('#txB'))$('#txB').onclick=()=>{$('#txF').innerHTML=`<label>Nome do técnico (o cliente vê)</label><input id="txN"><div class="row"><div><label>WhatsApp</label><input id="txT" inputmode="tel"></div><div><label>Pix dele</label><input id="txP"></div></div><button class="btn org" id="txO" style="width:100%;margin-top:12px">Confirmar técnico</button>`;$('#txO').onclick=()=>def({nome:$('#txN').value,tel:$('#txT').value,pix:$('#txP').value})};
+  const manda=k=>{const t=tecDe(k);return mandar(k,t.tel,enderecoTec(k,t.nome),'tecnico',t.nome.split(' ')[0])};
+  const def=async d=>{const j=await fin('tecnico',{id:c.id,...d});if(!j.ok)return toast(j.erro);await load();showC(c.id,true);manda(C.find(k=>k.id===c.id))};
+  const tem=()=>!falta||confirm('O cliente ainda não pagou a visita. Enviar mesmo assim?');
+  const ext=()=>{const n=$('#txN').value.trim(),t=$('#txT').value.replace(/\D/g,'');if(n.length<2||t.length<10){toast('Coloque o nome e o WhatsApp com DDD.');return null}return{nome:n,tel:t}};
+  if($('#dB').querySelector('[data-mt]'))$('#dB').querySelector('[data-mt]').onclick=()=>manda(c);
+  $('#dB').querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{if(tem())def({parceiro_id:+b.dataset.at})});
+  $('#dB').querySelectorAll('[data-of]').forEach(b=>b.onclick=async()=>{if(!tem())return;const q=P.find(k=>k.id===+b.dataset.of);await api('ofertar',{id:c.id,ids:[q.id]});await load();mandar(c,q.telefone,resumoTec(c,q.nome,true),'tecnico',q.nome.split(' ')[0])});
+  if($('#txO')){$('#txO').onclick=()=>{const e=ext();if(e&&tem())def(e)};$('#txQ').onclick=()=>{const e=ext();if(e&&tem())mandar(c,e.tel,resumoTec(c,e.nome,false),'tecnico',e.nome.split(' ')[0])}}
   $('#dB').querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{if(b.dataset.cs==='cancelado'&&!confirm('Cancelar este serviço?'))return;await api('chamado_status',{id:c.id,status:b.dataset.cs});toast('Chamado atualizado');await load();showC(c.id,true)});
 }
 
 /* ===== serviços: um botão por cliente, sempre o próximo passo ===== */
-function passo(c){const e=etapaPg(c),L=(t,k)=>({t,k:k||'org',wa:waCli(c)}),A=(t,k)=>({t,k:k||'org'}),tec=tecDe(c);
+function passo(c){const e=etapaPg(c),L=(t,k)=>({t,k:k||'org',wa:1}),A=(t,k)=>({t,k:k||'org'}),tec=tecDe(c);
   if(c.status==='cancelado')return {g:3,cor:e[0],st:e[1],b:A('Ver','sec')};
   if(!c.orc_versao)return {g:1,cor:'#5f6880',st:'Falta gerar a ordem de serviço',b:A('Gerar ordem de serviço')};
-  if(c.visita_encerrada_em||c.quitado_em)return !c.repasse_pago_em&&c.valor_repasse>0?{g:1,cor:'#16a34a',st:c.quitado_em?'Pago por completo':'Cliente não fechou, só a visita',b:A('Repassar '+brl(c.valor_repasse)+' ao técnico')}:{g:3,cor:'#5f6880',st:'Encerrado',b:c.quitado_em?L('Mandar garantia ao cliente','sec'):A('Ver','sec')};
+  if(c.visita_encerrada_em||c.quitado_em)return !c.repasse_pago_em&&c.valor_repasse>0?{g:1,cor:'#16a34a',st:c.quitado_em?'Pago por completo':'Cliente não fechou, só a visita',b:A('Repassar '+brl(c.valor_repasse)+' ao técnico')}:{g:3,cor:'#5f6880',st:'Encerrado',b:c.quitado_em?L('Enviar garantia ao cliente','sec'):A('Ver','sec')};
   if(c.valor_pago>c.valor_cliente)return {g:1,cor:e[0],st:e[1],b:A('Ver')};
-  if(c.orc_status==='enviado')return {g:2,cor:'#b45309',st:c.sinal_pago_em?'Esperando aprovar o valor final':'Esperando o cliente confirmar',b:L(c.sinal_pago_em?'Mandar valor final ao cliente':'Mandar ordem ao cliente','ok')};
+  if(c.orc_status==='enviado')return {g:2,cor:'#b45309',st:c.sinal_pago_em?'Esperando aprovar o valor final':'Esperando o cliente confirmar',b:L(c.sinal_pago_em?'Enviar valor final ao cliente':'Enviar ordem ao cliente','ok')};
   if(c.valor_pago<c.valor_sinal)return {g:2,cor:'#b45309',st:'Esperando pagar a visita de '+brl(c.valor_sinal),b:L('Lembrar o cliente','ok')};
-  if(c.cobrar_final_em)return {g:2,cor:'#b45309',st:'Esperando pagar '+brl(c.valor_cliente-c.valor_pago),b:L('Mandar cobrança ao cliente','ok')};
+  if(c.cobrar_final_em)return {g:2,cor:'#b45309',st:'Esperando pagar '+brl(c.valor_cliente-c.valor_pago),b:L('Enviar cobrança ao cliente','ok')};
   if(c.status==='concluido')return {g:1,cor:'#16a34a',st:(tec?tec.nome.split(' ')[0]:'Técnico')+' terminou o serviço',b:{t:'Cobrar '+brl(c.valor_cliente-c.valor_pago),k:'org',f:1}};
   if(c.status==='ofertado')return {g:2,cor:'#b45309',st:'Resumo enviado a '+c.ofertado_para.length+(c.ofertado_para.length>1?' técnicos':' técnico'),b:A('Ver técnicos','sec')};
   if(c.status==='aberto')return {g:1,cor:'#c2410c',st:'Visita liberada, sem técnico',b:A('Escolher técnico')};
   return {g:2,cor:'#16a34a',st:'Com '+(tec?tec.nome.split(' ')[0]:'o técnico'),b:A('Acompanhar ou mudar o valor','sec')}}
 function servicos(){const L=C.filter(c=>c.status!=='cancelado'||c.valor_pago>0).map(c=>({c,p:passo(c)})),G=[[1,'Precisa de você'],[2,'Andando'],[3,'Encerrados']];
-  const html=G.map(([g,t])=>{const x=L.filter(i=>i.p.g===g);if(!x.length)return '';return `<p class="gr">${t} (${x.length})</p>`+x.slice(0,g===3?10:99).map(({c,p})=>`<div class="os"><div class="h" data-c="${c.id}"><div><b>${esc(c.cliente_nome||'Sem nome')}</b><div class="mut">${esc(c.servico)}${c.bairro?' · '+esc(c.bairro):''}</div></div><div class="v"><b>${c.valor_cliente?brl(c.valor_cliente):''}</b></div></div><div class="s" style="color:${p.cor}">${esc(p.st)}</div>${p.b.wa?`<a class="btn ${p.b.k}" target="_blank" href="${p.b.wa}">${esc(p.b.t)}</a>`:`<button class="btn ${p.b.k}" ${p.b.f?`data-cob="${c.id}"`:`data-c="${c.id}"`}>${esc(p.b.t)}</button>`}</div>`).join('')}).join('');
+  const html=G.map(([g,t])=>{const x=L.filter(i=>i.p.g===g);if(!x.length)return '';return `<p class="gr">${t} (${x.length})</p>`+x.slice(0,g===3?10:99).map(({c,p})=>`<div class="os"><div class="h" data-c="${c.id}"><div><b>${esc(c.cliente_nome||'Sem nome')}</b><div class="mut">${esc(c.servico)}${c.bairro?' · '+esc(c.bairro):''}</div></div><div class="v"><b>${c.valor_cliente?brl(c.valor_cliente):''}</b></div></div><div class="s" style="color:${p.cor}">${esc(p.st)}</div>${p.b.wa?`<button class="btn ${p.b.k}" data-env="${c.id}">${esc(p.b.t)}</button>`:`<button class="btn ${p.b.k}" ${p.b.f?`data-cob="${c.id}"`:`data-c="${c.id}"`}>${esc(p.b.t)}</button>`}</div>`).join('')}).join('');
   open('Serviços',html||`<p style="font-size:17px;font-weight:800;margin:20px 0 6px">Nenhum serviço ainda</p><p class="mut" style="font-size:15px">Quando o cliente fechar no WhatsApp, toque em Novo: em menos de um minuto a ordem vai para ele.</p>`,'s');
   $('#dB').querySelectorAll('[data-c]').forEach(d=>d.onclick=()=>showC(+d.dataset.c));
-  $('#dB').querySelectorAll('[data-cob]').forEach(b=>b.onclick=async()=>{const c=C.find(x=>x.id===+b.dataset.cob);if(!confirm('O valor final é '+brl(c.valor_cliente)+'? O cliente vai pagar '+brl(c.valor_cliente-c.valor_pago)+'.\n\nSe mudou, cancele, abra o serviço e edite.'))return;const j=await fin('final',{id:c.id});if(!j.ok)return toast(j.erro);await load();servicos();toast('Pronto. Agora mande a cobrança ao cliente.')})}
+  $('#dB').querySelectorAll('[data-env]').forEach(b=>b.onclick=async()=>{b.disabled=true;await mandaCli(C.find(x=>x.id===+b.dataset.env));b.disabled=false});
+  $('#dB').querySelectorAll('[data-cob]').forEach(b=>b.onclick=async()=>{const c=C.find(x=>x.id===+b.dataset.cob);if(!confirm('O valor final é '+brl(c.valor_cliente)+'? O cliente vai pagar '+brl(c.valor_cliente-c.valor_pago)+'.\n\nSe mudou, cancele, abra o serviço e edite.'))return;const j=await fin('final',{id:c.id});if(!j.ok)return toast(j.erro);await load();servicos();mandaCli(C.find(x=>x.id===c.id))})}
 const cel=()=>matchMedia('(max-width:899px)').matches;
 $('#pOs').onclick=servicos;
 $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(n!=='novo'||!cel())close();({os:servicos,mapa:()=>setTimeout(()=>map.invalidateSize(),50),novo:()=>$('#pNovo').onclick(),tec:()=>listP(''),pag:()=>$('#pPag').onclick()})[n]()});
@@ -253,7 +273,7 @@ $('#pNovo').onclick=()=>{
   <div class="row"><div><label>Bairro</label><input id="nB"></div><div><label>Cidade</label><input id="nC" value="Guarulhos"></div></div>
   <div class="row"><div><label>Valor previsto (R$)</label><input id="nV" inputmode="decimal"></div><div><label>Visita (R$)</label><input id="nI" inputmode="decimal" value="50,00"></div></div>
   <label>Repasse ao técnico (R$)</label><input id="nR" inputmode="decimal"><p class="mut" style="margin-top:4px">Sugestão: 55% do valor. O cliente não vê.</p>
-  <button class="btn org" id="nOk" style="width:100%;margin-top:14px;min-height:54px;font-size:16px">Gerar e mandar no WhatsApp</button>`,'n');
+  <button class="btn org" id="nOk" style="width:100%;margin-top:14px;min-height:54px;font-size:16px">Gerar e enviar ao cliente</button>`,'n');
   let ll=null,mexeu=false,doCep=null;const gc=async q=>{try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(q.filter(Boolean).join(', ')+', SP, Brasil'));const j=await r.json();return j[0]?[+j[0].lat,+j[0].lon]:null}catch(e){return null}};
   const v=x=>$(x).value.trim();
   placing=e=>{ll=[e.latlng.lat,e.latlng.lng];if(tmp)map.removeLayer(tmp);tmp=L.circleMarker(ll,{radius:10,color:'#fff',weight:3,fillColor:'#FF6A1F',fillOpacity:1}).addTo(map);toast('Local marcado no mapa')};
@@ -265,9 +285,9 @@ $('#pNovo').onclick=()=>{
     try{if(!ll)ll=(v('#nE')&&await gc([v('#nE'),v('#nU'),v('#nB'),v('#nC')]))||await gc([v('#nB'),v('#nC')]);
       const j=await api('criar_chamado',{servico:$('#nS').value,cliente_nome:v('#nN'),cliente_tel:tel,endereco:[v('#nE'),v('#nU')].filter(Boolean).join(', '),bairro:v('#nB'),cidade:v('#nC'),lat:ll?ll[0]:'',lng:ll?ll[1]:'',descricao:v('#nD'),valor_cliente:tot,valor_repasse:num(v('#nR'))??''});
       if(!j.ok)throw new Error(j.erro);const o=await fin('orcamento',{id:j.id,texto:v('#nD'),total:tot,sinal:vis,repasse:num(v('#nR'))});if(!o.ok)throw new Error(o.erro);
-      placing=null;if(tmp){map.removeLayer(tmp);tmp=null}await load();const c=C.find(x=>x.id===j.id);cel()?servicos():showC(j.id);toast(ll?'Ordem criada. Abrindo o WhatsApp...':'Ordem criada, mas não achei o endereço no mapa. O técnico terá de ser escolhido por você.');
-      if(c)setTimeout(()=>{location.href=waCli(c)},ll?300:2500);
-    }catch(e){b.disabled=false;b.textContent='Gerar e mandar no WhatsApp';toast(e.message&&e.message!=='negado'?e.message:'Sem conexão. Tente de novo.')}};
+      placing=null;if(tmp){map.removeLayer(tmp);tmp=null}await load();const c=C.find(x=>x.id===j.id);cel()?servicos():showC(j.id);if(!ll)toast('Não achei o endereço no mapa. A distância dos técnicos não vai aparecer.');
+      if(c)setTimeout(()=>mandaCli(c),ll?100:2500);
+    }catch(e){b.disabled=false;b.textContent='Gerar e enviar ao cliente';toast(e.message&&e.message!=='negado'?e.message:'Sem conexão. Tente de novo.')}};
 };
 map.on('click',e=>{if(placing)placing(e)});
 
@@ -275,9 +295,9 @@ map.on('click',e=>{if(placing)placing(e)});
 $('#pPag').onclick=async()=>{const L=C.filter(c=>c.orc_versao),so=(a,f)=>a.reduce((x,c)=>x+Number(f(c)||0),0),q=L.filter(c=>c.quitado_em||c.visita_encerrada_em);
   open('Pagamentos',`<div class="card"><div class="kv" style="grid-template-columns:1fr auto;font-size:15px"><span>Recebido dos clientes</span><b>${brl(so(L,c=>c.valor_pago))}</b><span>Falta repassar aos técnicos</span><b>${brl(so(q.filter(c=>!c.repasse_pago_em),c=>c.valor_repasse))}</b><span>Sua parte nos serviços pagos</span><b>${brl(so(q,c=>c.valor_pago-(c.valor_repasse||0)))}</b></div><p class="mut" style="margin-top:8px">Últimos 60 dias, antes da taxa de cartão da InfinitePay e do imposto. Pix não tem taxa.</p></div>
   ${L.map(c=>{const e=etapaPg(c);return `<div class="card pp" data-c="${c.id}" style="cursor:pointer"><div class="n"><b>${esc(c.codigo)} · ${esc(c.cliente_nome||c.servico)}</b><span class="mut" style="color:${e[0]}">${esc(e[1])}</span></div><b>${brl(c.valor_cliente)}</b></div>`}).join('')||'<p class="mut">Nenhuma ordem de serviço ainda.</p>'}
-  <div class="card" style="margin-top:14px"><b>Conta InfinitePay</b><p class="mut" id="mpS" style="margin-top:4px">Verificando...</p></div>`,'g');
+  <div class="card" style="margin-top:14px"><b>Conexões</b><p class="mut" id="mpS" style="margin-top:4px">Verificando...</p></div>`,'g');
   $('#dB').querySelectorAll('[data-c]').forEach(d=>d.onclick=()=>showC(+d.dataset.c));
-  const j=await fin('conta',{});if($('#mpS'))$('#mpS').innerHTML=j.conta?'✅ Recebendo em <b>$'+esc(j.conta)+'</b>':'Ainda não ligada. Enquanto isso, o cliente confirma pelo link e paga falando com você no WhatsApp.'};
+  const j=await fin('conta',{});WAON=!!j.wa;if($('#mpS'))$('#mpS').innerHTML=(j.wa?'✅ WhatsApp ligado: o app envia sozinho.':'WhatsApp da URGI ainda não ligado: o app abre a conversa com a mensagem pronta.')+'<br>'+(j.conta?'✅ InfinitePay: recebendo em <b>$'+esc(j.conta)+'</b>':'Ainda não ligada. Enquanto isso, o cliente confirma pelo link e paga falando com você no WhatsApp.')};
 
 /* ===== homologação e parceiros ===== */
 const stCol={analise:'#f59e0b',homologado:'#16a34a',pendente:'#f97316',bloqueado:'#b42318'};
