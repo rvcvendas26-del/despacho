@@ -23,6 +23,7 @@ html,body{height:100%;font-family:Archivo,system-ui,sans-serif;color:var(--ink);
 .pill b{font-size:16px}.pill .d{width:10px;height:10px;border-radius:50%}
 .pill.pri{background:var(--sig);color:#fff}.pill.blue{background:var(--ac);color:#fff}
 .spacer{flex:1}
+@media(min-width:900px){body.dopen #top{right:440px}}
 #drawer{position:fixed;z-index:600;background:#fff;box-shadow:0 -10px 40px -10px rgba(11,20,51,.35);display:flex;flex-direction:column;transition:transform .25s}
 @media(min-width:900px){#drawer{top:0;right:0;bottom:0;width:420px;transform:translateX(105%)}#drawer.open{transform:none}}
 @media(max-width:899px){#drawer{left:0;right:0;bottom:0;max-height:78vh;border-radius:22px 22px 0 0;transform:translateY(105%)}#drawer.open{transform:none}}
@@ -115,8 +116,8 @@ function draw(){
   $('#nAn').textContent=P.filter(p=>p.status==='analise').length;
   const cur=$('#drawer').dataset.view;if(cur&&$('#drawer').classList.contains('open')&&!$('#drawer').contains(document.activeElement)){const [v,id]=cur.split(':');if(v==='c')showC(+id,true)}
 }
-function open(t,html,view){$('#dT').textContent=t;$('#dB').innerHTML=html;$('#drawer').dataset.view=view||'';$('#drawer').classList.add('open')}
-function close(){$('#drawer').classList.remove('open');$('#drawer').dataset.view='';lyR.clearLayers();placing=null;if(tmp){map.removeLayer(tmp);tmp=null}}
+function open(t,html,view){$('#dT').textContent=t;$('#dB').innerHTML=html;$('#drawer').dataset.view=view||'';$('#drawer').classList.add('open');document.body.classList.add('dopen')}
+function close(){$('#drawer').classList.remove('open');document.body.classList.remove('dopen');$('#drawer').dataset.view='';lyR.clearLayers();placing=null;if(tmp){map.removeLayer(tmp);tmp=null}}
 $('#dX').onclick=close;
 
 /* ===== chamado + sugestão do mais próximo ===== */
