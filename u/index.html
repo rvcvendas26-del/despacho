@@ -17,7 +17,7 @@
 <script>
 const U='../urgi/',q=location.search.slice(1).split('&')[0].toLowerCase(),m=document.querySelector('#m'),x=document.querySelector('#x');
 async function abre(){m.textContent='Abrindo...';x.innerHTML='';
- if(!q)return location.replace(U);if(q==='e')return location.replace(U+'?entrar=1');if(q==='mei')return location.replace(U+'?entrar=1&mei=1');
+ if(!q)return location.replace(U);if(q==='c')return location.replace(U+'central/');if(q==='e')return location.replace(U+'?entrar=1');if(q==='mei')return location.replace(U+'?entrar=1&mei=1');
  let r;try{const K='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE',f=await fetch('https://fwpqsegxjxmulfvizliq.supabase.co/rest/v1/rpc/urgi_abrir',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_codigo:q})});if(!f.ok)throw 0;r=await f.json()}catch(e){m.textContent='Sem conexão. Confira a internet e tente de novo.';x.innerHTML='<a href="#">Tentar de novo</a>';x.firstChild.onclick=e=>{e.preventDefault();abre()};return}
  if(!r){m.textContent='Link não encontrado. Confira se abriu o link completo que a URGI mandou.';x.innerHTML='<a href="https://wa.me/5511918313755?text='+encodeURIComponent('Olá! Meu link da URGI não abriu.')+'">Falar com a URGI</a>';return}
  location.replace(r.pagar&&/^https:\/\/checkout\.infinitepay\.(io|com\.br)\//.test(r.pagar)?r.pagar:U+(r.d==='ordem'?'ordem':'cliente')+'/?t='+r.t)}
