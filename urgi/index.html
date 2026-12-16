@@ -43,7 +43,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
 .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px}
 .termo{max-height:230px;overflow:auto;background:#f7f8fc;border-radius:14px;padding:14px;font-size:13px;line-height:1.5;color:#33405f;border:1px solid var(--line)}
 .termo h3{font-size:14px;margin:8px 0 4px}
-.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:600;font-size:14px}.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:600;font-size:14px}.chk input{width:24px;height:24px;flex:none;margin-top:1px;padding:0;border-radius:6px;accent-color:var(--ac)}
 .err{background:#fff1f0;color:#b42318;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;display:none}
 .st{display:flex;align-items:center;gap:12px}.st .dot{width:14px;height:14px;border-radius:50%}
 .badge{display:inline-block;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
@@ -83,6 +83,13 @@ let TOKEN=ls.get('urgi_token');
 /* ================= CADASTRO ================= */
 const F={tipo:'autonomo',servicos:[],raio_km:10,fotos:[]};
 let step=0;
+const VER='6';
+/* texto do cadastro sobrevive a uma recarga da página; fotos não são guardadas */
+const RASC=['nome','cpf','nasc','telefone','email','tipo','cnpj','empresa','servicos','experiencia','cep','num','rua','bairro','cidade','lat','lng','raio_km','pix'];
+const guarda=()=>{try{const o={step:Math.min(step,3)};RASC.forEach(k=>o[k]=F[k]);sessionStorage.setItem('urgi_rasc',JSON.stringify(o))}catch(e){}};
+try{const o=JSON.parse(sessionStorage.getItem('urgi_rasc')||'null');if(o){step=o.step||0;RASC.forEach(k=>{if(o[k]!=null)F[k]=o[k]})}}catch(e){}
+/* saiu versão nova enquanto a página estava aberta: recarrega antes das fotos */
+async function atual(){try{const t=await(await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('urgi_rec')!==m[1]){guarda();sessionStorage.setItem('urgi_rec',m[1]);location.reload();return false}}catch(e){}return true}
 function onlyD(s){return (s||'').replace(/\D/g,'')}
 function cpfOk(c){c=onlyD(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=c[i]*(10-i);let d=(s*10)%11%10;if(d!=c[9])return false;s=0;for(let i=0;i<10;i++)s+=c[i]*(11-i);d=(s*10)%11%10;return d==c[10]}
 function mask(el,fn){el.addEventListener('input',()=>{el.value=fn(onlyD(el.value))})}
@@ -105,6 +112,7 @@ function entrar(){
 }
 function render(){
   if(TOKEN)return home();
+  guarda();
   if(step===0){app.innerHTML=`<h1>Seja parceiro<br>da URGI</h1><p class="sub">Cadastro grátis. Depois da análise você passa a receber chamados perto de onde atende. Você escolhe quais aceitar.</p>${bar()}
   <div class="card"><h2>1. Seus dados</h2>
   <label>Nome completo</label><input id="nome" autocomplete="name" value="${esc(F.nome)}">
@@ -153,7 +161,7 @@ function render(){
   $('#gps').onclick=()=>{if(!navigator.geolocation)return err('Seu celular não liberou a localização.');$('#gps').textContent='Buscando...';navigator.geolocation.getCurrentPosition(p=>{F.lat=p.coords.latitude;F.lng=p.coords.longitude;$('#gps').textContent='📍 Localização marcada';$('#geoTxt').textContent='Localização marcada no mapa.';draw()},()=>{$('#gps').textContent='📍 Usar minha localização';err('Não conseguimos sua localização. Preencha o CEP.')},{enableHighAccuracy:true,timeout:15000})};
   const save=()=>{F.cep=$('#cep').value;F.num=$('#num').value;F.rua=$('#end').value;F.bairro=$('#bai').value;F.cidade=$('#cid').value};
   $('#bk').onclick=()=>{save();step=1;render()};
-  $('#nx').onclick=()=>{save();if(!F.cidade||!F.bairro)return err('Preencha bairro e cidade.');if(!F.rua||!F.num)return err('Preencha a rua e o número.');if(!F.lat)return err('Marque sua localização (CEP ou botão de localização).');step=3;render()}}
+  $('#nx').onclick=async()=>{save();if(!F.cidade||!F.bairro)return err('Preencha bairro e cidade.');if(!F.rua||!F.num)return err('Preencha a rua e o número.');if(!F.lat)return err('Marque sua localização (CEP ou botão de localização).');step=3;if(await atual())render()}}
   if(step===3){app.innerHTML=`<h1>Fotos para<br>homologação</h1><p class="sub">Isso protege você e o cliente: o cliente vê sua foto antes da visita.</p>${bar()}
   <div class="card"><h2>4. Fotos</h2>
   <div class="ph" id="pSel"><img id="iSel" src="${F.selfie||''}" alt=""><div><b>Selfie</b><span>Rosto visível, sem óculos escuros</span></div></div>
@@ -179,8 +187,8 @@ function render(){
   <h3>2. Liberdade</h3>Você escolhe se aceita ou recusa qualquer chamado, quando quer ficar disponível e onde atende. Não há horário, escala, meta ou exclusividade. Você pode atender por outros meios e pode encerrar a parceria quando quiser.
   <h3>3. Como funciona o chamado</h3>A URGI recebe o pedido do cliente, combina o preço e envia o chamado aos parceiros da região. Quem aceita primeiro realiza o serviço, aceita a ordem de serviço com CPF e rubrica e registra fotos e a conclusão no app.
   <h3>4. Pagamento</h3>O cliente paga à URGI. O repasse combinado no chamado é pago ao parceiro na chave Pix informada, depois da conclusão confirmada. O parceiro não cobra o cliente diretamente pelos chamados da URGI.
-  <h3>5. Clientes da URGI</h3>Por 12 meses após cada chamado, o parceiro não oferece serviços diretamente aos clientes atendidos pela URGI sem passar pela URGI. O descumprimento gera multa de 10 vezes o valor do chamado e o desligamento da rede.
-  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. Se a URGI pagar o conserto de um dano causado pelo parceiro, ela guarda o recibo e cobra dele o valor comprovado. As condições completas estão em cada ordem de serviço. Reclamações graves podem levar ao desligamento.
+  <h3>5. Clientes da URGI</h3>Não há exclusividade: o parceiro pode ter os próprios clientes e atender por outras empresas e aplicativos, sem pedir autorização. O único compromisso é com o cliente que ele conheceu por um chamado da URGI: por 12 meses, novos serviços do mesmo tipo para esse cliente passam pela URGI. Isso não vale para quem já era cliente do parceiro antes do chamado. Se o parceiro fechar por fora, paga à URGI uma multa igual ao valor desse serviço, e a parceria pode ser encerrada.
+  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. Se a URGI pagar o conserto de um dano causado pelo parceiro, ela guarda o recibo e cobra dele o valor comprovado. As condições completas estão em cada ordem de serviço. Reclamações graves podem encerrar a parceria.
   <h3>7. Dados pessoais (LGPD)</h3>Seus dados e fotos são usados só para homologação, segurança do cliente (nome e foto mostrados antes da visita), pagamentos e registro dos atendimentos. Você pode pedir a exclusão pelo WhatsApp da URGI. Ordens de serviço, pagamentos e reclamações ficam guardados pelo tempo necessário para cumprir a lei e defender direitos.
   </div>
   <label class="chk"><input type="checkbox" id="ac">Li e aceito o termo de parceria e confirmo que as informações são verdadeiras.</label>
@@ -189,10 +197,11 @@ function render(){
   $('#nx').onclick=async()=>{F.pix=$('#pix').value.trim();if(!F.pix)return err('Informe sua chave Pix.');if(!$('#ac').checked)return err('Aceite o termo para continuar.');
     const b=$('#nx');b.disabled=true;b.textContent='Enviando...';err('');
     try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,verso:F.verso,comprovante:F.comprovante,fotos:F.fotos,termo:true}});
-      if(!r.ok){b.disabled=false;b.textContent='Enviar cadastro';return err(r.erro||'Não foi possível enviar.')}
+      if(!r.ok){if(/verso|comprovante|selfie|Foto/i.test(r.erro||'')){step=3;render();scrollTo(0,0);return err(r.erro+'.')}b.disabled=false;b.textContent='Enviar cadastro';return err(r.erro||'Não foi possível enviar.')}
+      try{sessionStorage.removeItem('urgi_rasc')}catch(e){}
       TOKEN=r.token;ls.set('urgi_token',TOKEN);render()}catch(e){b.disabled=false;b.textContent='Enviar cadastro';err('Falha de conexão. Tente de novo.')}}}
 }
-function shrink(file){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=900;let w=img.width,h=img.height;const s=Math.min(1,M/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};img.src=u})}
+function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onerror=()=>{URL.revokeObjectURL(u);err('Não deu para abrir essa foto. Tente outra.')};img.onload=()=>{let M=1280,q=.74,o;do{const s=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);o=c.toDataURL('image/jpeg',q);M*=.8;q-=.05}while(o.length>690000&&M>300);URL.revokeObjectURL(u);res(o)};img.src=u})}
 
 /* ================= ÁREA DO PARCEIRO ================= */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
