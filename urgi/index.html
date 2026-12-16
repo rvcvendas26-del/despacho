@@ -67,7 +67,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
 <script>
 const SB='https://fwpqsegxjxmulfvizliq.supabase.co';
 const KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE';
-const WA=''; // número da URGI (só dígitos, com 55). Vazio = botão escondido
+const WA='5511918313755'; // número da URGI (só dígitos, com 55). Vazio = botão escondido
 const SERV=['Desentupidora','Chaveiro 24h','Caça vazamento','Eletricista','Guincho','Higienização','Dedetização','Ar-condicionado',"Caixa d'água",'Marido de aluguel','Carro socorro'];
 const $=s=>document.querySelector(s);const app=$('#app');
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()};
@@ -171,12 +171,13 @@ function render(){
   <label>Chave Pix (no seu nome ou da sua empresa)</label><input id="pix" value="${esc(F.pix)}">
   <label>Termo de parceria</label>
   <div class="termo">
+  <p>A URGI Serviços é operada por <b>RVC VENDAS LTDA</b>, CNPJ 66.927.529/0001-63 ("URGI").</p>
   <h3>1. Quem é o parceiro</h3>O parceiro é um profissional autônomo, MEI ou empresa, que presta serviços por conta própria, com as próprias ferramentas. Não existe vínculo de emprego com a URGI.
   <h3>2. Liberdade</h3>Você escolhe se aceita ou recusa qualquer chamado, quando quer ficar disponível e onde atende. Não há horário, escala, meta ou exclusividade. Você pode atender por outros meios e pode encerrar a parceria quando quiser.
   <h3>3. Como funciona o chamado</h3>A URGI recebe o pedido do cliente, combina o preço e envia o chamado aos parceiros da região. Quem aceita primeiro realiza o serviço, registra fotos e a conclusão no app.
   <h3>4. Pagamento</h3>O cliente paga à URGI. O repasse combinado no chamado é pago ao parceiro na chave Pix informada, depois da conclusão confirmada. O parceiro não cobra o cliente diretamente pelos chamados da URGI.
   <h3>5. Clientes da URGI</h3>Por 12 meses após cada chamado, o parceiro não oferece serviços diretamente aos clientes atendidos pela URGI sem passar pela URGI. O descumprimento gera multa de 10 vezes o valor do chamado e o desligamento da rede.
-  <h3>6. Qualidade e garantia</h3>O parceiro responde pela qualidade do serviço e atende os retornos de garantia dos seus chamados. Avaliações ruins ou reclamações graves podem levar ao desligamento.
+  <h3>6. Qualidade e garantia</h3>O serviço tem garantia de 30 dias para o cliente. Se o mesmo problema voltar nesse prazo, o parceiro que fez o serviço volta para corrigir sem custo. Avaliações ruins ou reclamações graves podem levar ao desligamento.
   <h3>7. Dados pessoais (LGPD)</h3>Seus dados e fotos são usados só para homologação, segurança do cliente (nome e foto mostrados antes da visita) e pagamentos. Você pode pedir a exclusão a qualquer momento pelo WhatsApp da URGI.
   </div>
   <label class="chk"><input type="checkbox" id="ac">Li e aceito o termo de parceria e confirmo que as informações são verdadeiras.</label>
