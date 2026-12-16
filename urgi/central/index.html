@@ -195,7 +195,13 @@ $('#pCh').onclick=()=>{const ab=C.filter(c=>['aberto','ofertado','aceito','em_an
 
 /* ===== login ===== */
 $('#kBt').onclick=async()=>{AK=$('#kIn').value.trim();try{const j=await api('painel');if(j.ok){ls.set('urgi_ak',AK);$('#login').style.display='none';P=j.parceiros;C=j.chamados;draw()}}catch(e){$('#kEr').textContent='Chave inválida.'}};
-if(AK){$('#login').style.display='none';load()}
+(async()=>{try{const r=await fetch(SB+'/rest/v1/rpc/urgi_admin_estado',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}'});const st=await r.json();
+  if(st==='pendente'){AK=null;ls.set('urgi_ak','');$('#login').style.display='grid';$('#login .box').innerHTML=`<h2 style="font-size:22px;font-weight:900">Crie sua senha</h2><p class="mut" style="margin:6px 0 10px">Primeiro acesso ao Painel URGI. Só você vai saber esta senha (mínimo 8 caracteres).</p><label>Nova senha</label><input id="s1" type="password" autocomplete="new-password"><label>Repita a senha</label><input id="s2" type="password" autocomplete="new-password"><button class="btn" id="sOk" style="width:100%;margin-top:12px">Criar senha e entrar</button><p class="mut" id="sEr" style="color:#b42318;margin-top:8px"></p>`;
+    $('#sOk').onclick=async()=>{const a=$('#s1').value,b=$('#s2').value;if(a.length<8)return $('#sEr').textContent='Use pelo menos 8 caracteres.';if(a!==b)return $('#sEr').textContent='As senhas não conferem.';
+      const r2=await fetch(SB+'/rest/v1/rpc/urgi_admin_definir',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_nova:a})});const j=await r2.json();
+      if(!j.ok)return $('#sEr').textContent=j.erro||'Erro';AK=a;ls.set('urgi_ak',AK);$('#login').style.display='none';load()};return}
+}catch(e){}
+if(AK){$('#login').style.display='none';load()}})();
 setInterval(()=>{if(AK&&document.visibilityState==='visible')load()},15000);
 }
 </script>
