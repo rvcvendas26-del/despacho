@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>URGI Parceiro</title>
+<meta name="theme-color" content="#1A3FE0">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="URGI Parceiro">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ac:#1A3FE0;--ac2:#7C93FF;--sig:#FF6A1F;--ink:#0B1433;--bg:#f4f6fb;--mut:#5f6880;--line:rgba(11,20,51,.12);--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo{font-weight:900;font-stretch:120%;font-size:22px;letter-spacing:.02em}.logo i{color:var(--sig);font-style:normal}.logo small{font-size:10px;letter-spacing:.28em;color:#b9c4ee;margin-left:6px;font-weight:700}
+main{max-width:560px;margin:0 auto;padding:18px 16px 90px}
+h1{font-size:26px;font-weight:900;font-stretch:112%;text-transform:uppercase;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:850;margin-bottom:10px}
+p.sub{color:var(--mut);margin:8px 0 18px;font-size:15px;line-height:1.45}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:99px;padding:16px;font:inherit;font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;background:var(--ac);color:#fff;cursor:pointer;min-height:54px}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ok{background:var(--ok)}.btn.org{background:var(--sig)}
+.btn:disabled{opacity:.5}
+.steps{display:flex;gap:6px;margin:14px 0 18px}.steps i{flex:1;height:6px;border-radius:9px;background:#dbe1f2}.steps i.on{background:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1.5px solid var(--line);border-radius:99px;background:#fff;font-size:14px;cursor:pointer}
+.chips input{display:none}.chips label.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.seg{display:flex;gap:6px}.seg label{flex:1;margin:0;text-align:center;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px;font-size:14px;cursor:pointer}.seg input{display:none}.seg label.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#mini{height:220px;border-radius:16px;margin-top:10px;border:1px solid var(--line);z-index:0}
+.ph{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px dashed var(--ac2);border-radius:16px;margin-top:8px;cursor:pointer;background:#f7f8ff}
+.ph img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#e8ecf7}
+.ph b{display:block;font-size:15px}.ph span{font-size:13px;color:var(--mut)}
+.thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.termo{max-height:230px;overflow:auto;background:#f7f8fc;border-radius:14px;padding:14px;font-size:13px;line-height:1.5;color:#33405f;border:1px solid var(--line)}
+.termo h3{font-size:14px;margin:8px 0 4px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:600;font-size:14px}.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.err{background:#fff1f0;color:#b42318;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;display:none}
+.st{display:flex;align-items:center;gap:12px}.st .dot{width:14px;height:14px;border-radius:50%}
+.badge{display:inline-block;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{position:relative;width:64px;height:36px;border-radius:99px;background:#cfd6ea;border:0;flex:none;transition:.2s}.sw:after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.sw.on{background:var(--ok)}.sw.on:after{left:32px}
+.ch{border-left:5px solid var(--sig)}.ch.meu{border-left-color:var(--ok)}
+.ch .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ch b.sv{font-size:17px}.ch .val{font-weight:900;font-size:20px;color:var(--ok);white-space:nowrap}
+.ch .meta{color:var(--mut);font-size:14px;margin:6px 0 12px;line-height:1.45}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.inst{background:linear-gradient(135deg,#1A3FE0,#0B1433);color:#fff;border-radius:20px;padding:16px;margin-bottom:14px;font-size:14px;line-height:1.45}.inst b{color:#FFB38A}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="logo">URGI<i>.</i><small>PARCEIRO</small></div><div id="hdrSt" style="font-size:12px;color:#b9c4ee"></div></header>
+<main id="app"></main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SB='https://fwpqsegxjxmulfvizliq.supabase.co';
+const KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE';
+const WA='5511900000000';
+const SERV=['Desentupidora','Chaveiro 24h','Caça vazamento','Eletricista','Guincho','Higienização','Dedetização','Ar-condicionado',"Caixa d'água",'Marido de aluguel','Carro socorro'];
+const $=s=>document.querySelector(s);const app=$('#app');
+const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'':'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// token pelo link (?t=) ou salvo no aparelho
+const qp=new URLSearchParams(location.search);if(qp.get('t')){ls.set('urgi_token',qp.get('t'));history.replaceState(null,'',location.pathname)}
+let TOKEN=ls.get('urgi_token');
+
+/* ================= CADASTRO ================= */
+const F={tipo:'autonomo',servicos:[],raio_km:10,fotos:[]};
+let step=0;
+function onlyD(s){return (s||'').replace(/\D/g,'')}
+function cpfOk(c){c=onlyD(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=c[i]*(10-i);let d=(s*10)%11%10;if(d!=c[9])return false;s=0;for(let i=0;i<10;i++)s+=c[i]*(11-i);d=(s*10)%11%10;return d==c[10]}
+function mask(el,fn){el.addEventListener('input',()=>{el.value=fn(onlyD(el.value))})}
+const mCPF=d=>d.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+const mTel=d=>d.slice(0,11).replace(/^(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d{1,4})$/,'$1-$2');
+const mCNPJ=d=>d.slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');
+const mCEP=d=>d.slice(0,8).replace(/(\d{5})(\d)/,'$1-$2');
+
+function bar(){return `<div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`}
+function err(m){const e=$('#err');if(e){e.textContent=m;e.style.display=m?'block':'none'}}
+function nav(back){return `<div id="err" class="err"></div><div style="display:grid;grid-template-columns:${back?'1fr 2fr':'1fr'};gap:10px;margin-top:16px">${back?'<button class="btn sec" id="bk">Voltar</button>':''}<button class="btn" id="nx">${step===4?'Enviar cadastro':'Continuar'}</button></div>`}
+
+function render(){
+  if(TOKEN)return home();
+  if(step===0){app.innerHTML=`<h1>Seja parceiro<br>da URGI</h1><p class="sub">Cadastro grátis. Depois da análise você passa a receber chamados perto de onde atende. Você escolhe quais aceitar.</p>${bar()}
+  <div class="card"><h2>1. Seus dados</h2>
+  <label>Nome completo</label><input id="nome" autocomplete="name" value="${esc(F.nome)}">
+  <div class="row"><div><label>CPF</label><input id="cpf" inputmode="numeric" value="${esc(F.cpf)}"></div><div><label>Nascimento</label><input id="nasc" type="date" value="${esc(F.nasc)}"></div></div>
+  <label>WhatsApp</label><input id="tel" inputmode="tel" value="${esc(F.telefone)}" placeholder="(11) 90000-0000">
+  <label>E-mail (opcional)</label><input id="email" type="email" value="${esc(F.email)}">
+  <label>Você atende como</label><div class="seg" id="tipo">${[['autonomo','Autônomo'],['mei','MEI'],['empresa','Empresa']].map(([v,t])=>`<label class="${F.tipo===v?'on':''}"><input type="radio" name="tp" value="${v}">${t}</label>`).join('')}</div>
+  <div id="cnpjBox" class="${F.tipo==='autonomo'?'hide':''}"><label>CNPJ</label><input id="cnpj" inputmode="numeric" value="${esc(F.cnpj)}"><label>Nome da empresa</label><input id="empresa" value="${esc(F.empresa)}"></div>
+  ${nav(false)}</div>`;
+  mask($('#cpf'),mCPF);mask($('#tel'),mTel);mask($('#cnpj'),mCNPJ);
+  $('#tipo').querySelectorAll('label').forEach(l=>l.onclick=()=>{F.tipo=l.querySelector('input').value;$('#tipo').querySelectorAll('label').forEach(x=>x.classList.toggle('on',x===l));$('#cnpjBox').classList.toggle('hide',F.tipo==='autonomo')});
+  $('#nx').onclick=async()=>{F.nome=$('#nome').value.trim();F.cpf=$('#cpf').value;F.nasc=$('#nasc').value;F.telefone=$('#tel').value;F.email=$('#email').value.trim();F.cnpj=$('#cnpj').value;F.empresa=$('#empresa').value.trim();
+    if(F.nome.split(' ').length<2)return err('Coloque seu nome completo.');if(!cpfOk(F.cpf))return err('CPF inválido. Confira os números.');if(!F.nasc)return err('Informe a data de nascimento.');if(onlyD(F.telefone).length<10)return err('WhatsApp inválido.');
+    if(F.tipo!=='autonomo'){const c=onlyD(F.cnpj);if(c.length!==14)return err('CNPJ inválido.');
+      $('#nx').disabled=true;$('#nx').textContent='Consultando CNPJ...';
+      try{const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);if(r.ok){const j=await r.json();if(j.descricao_situacao_cadastral&&j.descricao_situacao_cadastral!=='ATIVA'){$('#nx').disabled=false;$('#nx').textContent='Continuar';return err('Esse CNPJ não está ativo na Receita ('+j.descricao_situacao_cadastral+').')}if(!F.empresa)F.empresa=j.nome_fantasia||j.razao_social}}catch(e){}}
+    step=1;render()}}
+  if(step===1){app.innerHTML=`<h1>O que você faz?</h1><p class="sub">Marque todos os serviços que você atende. Só vai receber chamados desses.</p>${bar()}
+  <div class="card"><h2>2. Serviços</h2><div class="chips" id="sv">${SERV.map(s=>`<label class="${F.servicos.includes(s)?'on':''}"><input type="checkbox" value="${esc(s)}">${esc(s)}</label>`).join('')}</div>
+  <label>Sua experiência (opcional)</label><textarea id="exp" rows="3" placeholder="Ex.: 8 anos com desentupimento, tenho máquina rotativa">${esc(F.experiencia)}</textarea>
+  ${nav(true)}</div>`;
+  $('#sv').querySelectorAll('label').forEach(l=>l.onclick=e=>{e.preventDefault();const v=l.querySelector('input').value;const i=F.servicos.indexOf(v);i<0?F.servicos.push(v):F.servicos.splice(i,1);l.classList.toggle('on')});
+  $('#bk').onclick=()=>{step=0;render()};$('#nx').onclick=()=>{F.experiencia=$('#exp').value;if(!F.servicos.length)return err('Marque pelo menos um serviço.');step=2;render()}}
+  if(step===2){app.innerHTML=`<h1>Onde você atende?</h1><p class="sub">Usamos seu endereço base para mandar chamados perto de você.</p>${bar()}
+  <div class="card"><h2>3. Área de atendimento</h2>
+  <div class="row"><div><label>CEP</label><input id="cep" inputmode="numeric" value="${esc(F.cep)}"></div><div><label>Número</label><input id="num" inputmode="numeric" value="${esc(F.num)}"></div></div>
+  <label>Endereço</label><input id="end" value="${esc(F.rua)}">
+  <div class="row"><div><label>Bairro</label><input id="bai" value="${esc(F.bairro)}"></div><div><label>Cidade</label><input id="cid" value="${esc(F.cidade)}"></div></div>
+  <button class="btn sec" id="gps" style="margin-top:12px">📍 Usar minha localização</button>
+  <div id="mini"></div><div class="hint" id="geoTxt">${F.lat?'Localização marcada no mapa.':'Preencha o CEP ou use sua localização.'}</div>
+  <label>Atendo até <b id="rv">${F.raio_km} km</b> de distância</label><input id="raio" type="range" min="3" max="40" step="1" value="${F.raio_km}" style="padding:0">
+  ${nav(true)}</div>`;
+  mask($('#cep'),mCEP);
+  let map=L.map('mini',{zoomControl:false,attributionControl:false}).setView(F.lat?[F.lat,F.lng]:[-23.455,-46.50],F.lat?12:10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);let mk=null,ci=null;
+  const draw=()=>{if(!F.lat)return;mk&&map.removeLayer(mk);ci&&map.removeLayer(ci);mk=L.circleMarker([F.lat,F.lng],{radius:8,color:'#fff',weight:3,fillColor:'#1A3FE0',fillOpacity:1}).addTo(map);ci=L.circle([F.lat,F.lng],{radius:F.raio_km*1000,color:'#1A3FE0',weight:1.5,fillOpacity:.1}).addTo(map);map.fitBounds(ci.getBounds(),{padding:[10,10]})};
+  setTimeout(()=>{map.invalidateSize();draw()},200);
+  $('#raio').oninput=e=>{F.raio_km=+e.target.value;$('#rv').textContent=F.raio_km+' km';draw()};
+  const geocode=async()=>{const q=[$('#end').value,$('#num').value,$('#bai').value,$('#cid').value,'SP','Brasil'].filter(Boolean).join(', ');
+    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(q));const j=await r.json();
+      if(!j[0]){const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent([$('#bai').value,$('#cid').value,'SP'].join(', ')));const j2=await r2.json();if(j2[0])j.push(j2[0])}
+      if(j[0]){F.lat=+j[0].lat;F.lng=+j[0].lon;$('#geoTxt').textContent='Localização marcada no mapa.';draw()}}catch(e){}};
+  $('#cep').addEventListener('input',async e=>{const c=onlyD(e.target.value);if(c.length!==8)return;try{const r=await fetch('https://viacep.com.br/ws/'+c+'/json/');const j=await r.json();if(!j.erro){$('#end').value=j.logradouro||'';$('#bai').value=j.bairro||'';$('#cid').value=j.localidade||'';geocode()}}catch(x){}});
+  $('#num').addEventListener('change',geocode);
+  $('#gps').onclick=()=>{if(!navigator.geolocation)return err('Seu celular não liberou a localização.');$('#gps').textContent='Buscando...';navigator.geolocation.getCurrentPosition(p=>{F.lat=p.coords.latitude;F.lng=p.coords.longitude;$('#gps').textContent='📍 Localização marcada';$('#geoTxt').textContent='Localização marcada no mapa.';draw()},()=>{$('#gps').textContent='📍 Usar minha localização';err('Não conseguimos sua localização. Preencha o CEP.')},{enableHighAccuracy:true,timeout:15000})};
+  const save=()=>{F.cep=$('#cep').value;F.num=$('#num').value;F.rua=$('#end').value;F.bairro=$('#bai').value;F.cidade=$('#cid').value};
+  $('#bk').onclick=()=>{save();step=1;render()};
+  $('#nx').onclick=()=>{save();if(!F.cidade||!F.bairro)return err('Preencha bairro e cidade.');if(!F.lat)return err('Marque sua localização (CEP ou botão de localização).');step=3;render()}}
+  if(step===3){app.innerHTML=`<h1>Fotos para<br>homologação</h1><p class="sub">Isso protege você e o cliente: o cliente vê sua foto antes da visita.</p>${bar()}
+  <div class="card"><h2>4. Fotos</h2>
+  <div class="ph" id="pSel"><img id="iSel" src="${F.selfie||''}" alt=""><div><b>Selfie</b><span>Rosto visível, sem óculos escuros</span></div></div>
+  <div class="ph" id="pDoc"><img id="iDoc" src="${F.documento||''}" alt=""><div><b>Documento com foto</b><span>RG ou CNH, frente</span></div></div>
+  <div class="ph" id="pFt"><img src="" alt="" style="visibility:hidden"><div><b>Fotos de trabalhos (até 3)</b><span>Opcional, ajuda na aprovação</span></div></div>
+  <div class="thumbs" id="th">${F.fotos.map(f=>`<img src="${f}">`).join('')}</div>
+  <input type="file" id="fSel" accept="image/*" capture="user" class="hide"><input type="file" id="fDoc" accept="image/*" class="hide"><input type="file" id="fFt" accept="image/*" multiple class="hide">
+  ${nav(true)}</div>`;
+  const pick=(btn,inp,cb)=>{$(btn).onclick=()=>$(inp).click();$(inp).onchange=async e=>{for(const f of [...e.target.files])cb(await shrink(f))}};
+  pick('#pSel','#fSel',d=>{F.selfie=d;$('#iSel').src=d});pick('#pDoc','#fDoc',d=>{F.documento=d;$('#iDoc').src=d});
+  pick('#pFt','#fFt',d=>{if(F.fotos.length<3){F.fotos.push(d);$('#th').innerHTML=F.fotos.map(f=>`<img src="${f}">`).join('')}});
+  $('#bk').onclick=()=>{step=2;render()};$('#nx').onclick=()=>{if(!F.selfie)return err('Tire a selfie.');if(!F.documento)return err('Envie a foto do documento.');step=4;render()}}
+  if(step===4){app.innerHTML=`<h1>Último passo</h1><p class="sub">Para onde mandamos o seu repasse e o termo de parceria.</p>${bar()}
+  <div class="card"><h2>5. Pix e termo</h2>
+  <label>Chave Pix (no seu nome ou da sua empresa)</label><input id="pix" value="${esc(F.pix)}">
+  <label>Termo de parceria</label>
+  <div class="termo">
+  <h3>1. Quem é o parceiro</h3>O parceiro é um profissional autônomo, MEI ou empresa, que presta serviços por conta própria, com as próprias ferramentas. Não existe vínculo de emprego com a URGI.
+  <h3>2. Liberdade</h3>Você escolhe se aceita ou recusa qualquer chamado, quando quer ficar disponível e onde atende. Não há horário, escala, meta ou exclusividade. Você pode atender por outros meios e pode encerrar a parceria quando quiser.
+  <h3>3. Como funciona o chamado</h3>A URGI recebe o pedido do cliente, combina o preço e envia o chamado aos parceiros da região. Quem aceita primeiro realiza o serviço, registra fotos e a conclusão no app.
+  <h3>4. Pagamento</h3>O cliente paga à URGI. O repasse combinado no chamado é pago ao parceiro na chave Pix informada, depois da conclusão confirmada. O parceiro não cobra o cliente diretamente pelos chamados da URGI.
+  <h3>5. Clientes da URGI</h3>Por 12 meses após cada chamado, o parceiro não oferece serviços diretamente aos clientes atendidos pela URGI sem passar pela URGI. O descumprimento gera multa de 10 vezes o valor do chamado e o desligamento da rede.
+  <h3>6. Qualidade e garantia</h3>O parceiro responde pela qualidade do serviço e atende os retornos de garantia dos seus chamados. Avaliações ruins ou reclamações graves podem levar ao desligamento.
+  <h3>7. Dados pessoais (LGPD)</h3>Seus dados e fotos são usados só para homologação, segurança do cliente (nome e foto mostrados antes da visita) e pagamentos. Você pode pedir a exclusão a qualquer momento pelo WhatsApp da URGI.
+  </div>
+  <label class="chk"><input type="checkbox" id="ac">Li e aceito o termo de parceria e confirmo que as informações são verdadeiras.</label>
+  ${nav(true)}</div>`;
+  $('#bk').onclick=()=>{F.pix=$('#pix').value;step=3;render()};
+  $('#nx').onclick=async()=>{F.pix=$('#pix').value.trim();if(!F.pix)return err('Informe sua chave Pix.');if(!$('#ac').checked)return err('Aceite o termo para continuar.');
+    const b=$('#nx');b.disabled=true;b.textContent='Enviando...';err('');
+    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,fotos:F.fotos,termo:true}});
+      if(!r.ok){b.disabled=false;b.textContent='Enviar cadastro';return err(r.erro||'Não foi possível enviar.')}
+      TOKEN=r.token;ls.set('urgi_token',TOKEN);render()}catch(e){b.disabled=false;b.textContent='Enviar cadastro';err('Falha de conexão. Tente de novo.')}}}
+}
+function shrink(file){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=900;let w=img.width,h=img.height;const s=Math.min(1,M/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};img.src=u})}
+
+/* ================= ÁREA DO PARCEIRO ================= */
+let ME=null,CH=[],watch=null,lastSent=0,poll=null;
+async function home(){
+  try{ME=await rpc('urgi_meu',{p_token:TOKEN})}catch(e){app.innerHTML='<div class="empty">Sem conexão. Tente de novo em instantes.</div>';return}
+  if(!ME){ls.set('urgi_token','');TOKEN=null;return render()}
+  const stMap={analise:['#f59e0b','Em análise','Recebemos seu cadastro. A URGI analisa seus dados e avisa no WhatsApp quando estiver homologado.'],homologado:['#16a34a','Homologado','Você já pode receber chamados. Ligue "Estou disponível" quando quiser pegar chamados.'],pendente:['#f97316','Pendência','Falta algo no seu cadastro.'],bloqueado:['#b42318','Bloqueado','Seu cadastro não está ativo. Fale com a URGI.']};
+  const s=stMap[ME.status]||stMap.analise;
+  $('#hdrSt').textContent=ME.nome.split(' ')[0];
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  app.innerHTML=`${standalone?'':`<div class="inst"><b>Instale o app:</b> no Android toque em ⋮ › <b>Instalar app</b>. No iPhone, no Safari, toque em Compartilhar › <b>Adicionar à Tela de Início</b>.</div>`}
+  <div class="card"><div class="st"><span class="dot" style="background:${s[0]}"></span><div><span class="badge" style="background:${s[0]}22;color:${s[0]}">${s[1]}</span></div></div><p class="sub" style="margin:10px 0 0">${esc(ME.obs_status||s[2])}</p></div>
+  ${ME.status==='homologado'?`<div class="card tog"><div><h2 style="margin:0">Estou disponível</h2><div class="hint" id="avTxt">${ME.disponivel?'Recebendo chamados perto de você':'Desligado: você não recebe chamados'}</div></div><button class="sw ${ME.disponivel?'on':''}" id="sw" aria-label="Disponível"></button></div>
+  <h2 style="margin:18px 0 10px">Chamados</h2><div id="lista"><div class="empty">Carregando...</div></div>`:''}
+  <div class="card"><h2>Seus serviços</h2><div class="chips">${(ME.servicos||[]).map(x=>`<label class="on" style="cursor:default">${esc(x)}</label>`).join('')}</div><div class="hint" style="margin-top:10px">${esc(ME.bairro)} · ${esc(ME.cidade)} · até ${ME.raio_km} km</div></div>
+  <a class="btn sec" href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Sou parceiro da URGI ('+ME.nome+') e preciso de ajuda.')}" target="_blank" style="text-decoration:none">Falar com a central</a>
+  <p class="hint" style="text-align:center;margin-top:14px">Guarde este aparelho: seu acesso fica salvo nele.</p>`;
+  if(ME.status!=='homologado')return;
+  $('#sw').onclick=()=>toggle(!ME.disponivel);
+  if(ME.disponivel)startGeo();
+  loadCh();clearInterval(poll);poll=setInterval(loadCh,20000);
+}
+async function toggle(on){
+  const send=async(lat,lng)=>{const r=await rpc('urgi_disponivel',{p_token:TOKEN,p_on:on,p_lat:lat,p_lng:lng});if(r.ok){ME.disponivel=on;$('#sw').classList.toggle('on',on);$('#avTxt').textContent=on?'Recebendo chamados perto de você':'Desligado: você não recebe chamados';on?startGeo():stopGeo()}};
+  if(on&&navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>send(p.coords.latitude,p.coords.longitude),()=>send(null,null),{enableHighAccuracy:true,timeout:12000})}else send(null,null);
+}
+function startGeo(){if(watch||!navigator.geolocation)return;watch=navigator.geolocation.watchPosition(p=>{const t=Date.now();if(t-lastSent<60000)return;lastSent=t;rpc('urgi_disponivel',{p_token:TOKEN,p_on:true,p_lat:p.coords.latitude,p_lng:p.coords.longitude}).catch(()=>{})},()=>{},{enableHighAccuracy:true,maximumAge:30000})}
+function stopGeo(){if(watch){navigator.geolocation.clearWatch(watch);watch=null}}
+let seen=new Set(JSON.parse(ls.get('urgi_seen')||'[]'));
+async function loadCh(){
+  try{CH=await rpc('urgi_meus_chamados',{p_token:TOKEN})}catch(e){return}
+  const el=$('#lista');if(!el)return;
+  const novos=CH.filter(c=>!c.meu&&!seen.has(c.id));if(novos.length){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}novos.forEach(c=>seen.add(c.id));ls.set('urgi_seen',JSON.stringify([...seen]))}
+  if(!CH.length){el.innerHTML='<div class="empty">Nenhum chamado agora. Deixe "Estou disponível" ligado para receber.</div>';return}
+  el.innerHTML=CH.map(c=>`<div class="card ch ${c.meu?'meu':''}"><div class="top"><div><span class="badge" style="background:${c.meu?'#16a34a22':'#FF6A1F22'};color:${c.meu?'#16a34a':'#c2410c'}">${c.meu?(c.status==='concluido'?'Concluído':'Seu chamado'):'Novo chamado'}</span><br><b class="sv">${esc(c.servico)}</b></div><div class="val">${brl(c.valor_repasse)}</div></div>
+  <div class="meta">${esc(c.codigo)} · ${esc(c.bairro||'')}${c.cidade?', '+esc(c.cidade):''}${c.dist_km!=null?' · '+String(c.dist_km).replace('.',',')+' km de você':''}<br>${esc(c.descricao||'')}
+  ${c.meu?`<br><b>Cliente:</b> ${esc(c.cliente_nome||'')}<br><b>Endereço:</b> ${esc(c.endereco||'')}`:''}</div>
+  ${!c.meu?`<button class="btn org" data-ac="${c.id}">Aceitar chamado</button>`:c.status!=='concluido'?`<div class="row"><a class="btn sec" style="text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat&&c.lng?c.lat+','+c.lng:encodeURIComponent(c.endereco||'')}">Rota</a><button class="btn ok" data-cc="${c.id}">Concluí</button></div>`:''}</div>`).join('');
+  el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Aceitando...';const r=await rpc('urgi_aceitar',{p_token:TOKEN,p_chamado:+b.dataset.ac});if(!r.ok)alertBox(r.erro);loadCh()});
+  el.querySelectorAll('[data-cc]').forEach(b=>b.onclick=async()=>{if(!confirmBox())return;b.disabled=true;await rpc('urgi_concluir',{p_token:TOKEN,p_chamado:+b.dataset.cc});loadCh()});
+}
+function alertBox(m){const d=document.createElement('div');d.className='err';d.style.cssText='display:block;position:fixed;left:16px;right:16px;bottom:24px;z-index:99';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function confirmBox(){return window.confirm('Confirmar que o serviço foi concluído?')}
+render();
+</script>
+</body>
+</html>
