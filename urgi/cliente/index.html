@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seu atendimento · URGI</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B1433">
+<link rel="icon" href="../icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#1A3FE0;--sig:#FF6A1F;--ink:#0B1433;--bg:#f4f6fb;--mut:#5f6880;--line:rgba(11,20,51,.12);--ok:#15803d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-stretch:120%;font-size:22px}.logo i{color:var(--sig);font-style:normal}header span{font-size:13px;color:#b9c4ee}
+main{max-width:520px;margin:0 auto;padding:20px 16px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:25px;font-weight:900;font-stretch:108%;line-height:1.1}
+.sub{color:var(--mut);font-size:15px;line-height:1.45;margin:8px 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;font-weight:850;margin-bottom:8px}
+.tx{white-space:pre-wrap;font-size:15px;line-height:1.5}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.ln b{white-space:nowrap}
+.ln.t{font-size:20px;font-weight:900}.ln.ok{color:var(--ok)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:99px;padding:16px;font:inherit;font-weight:800;font-size:16px;background:var(--ac);color:#fff;cursor:pointer;min-height:56px;text-decoration:none}
+.btn.org{background:var(--sig);color:#0B1433}.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}.btn:disabled{opacity:.55}
+.hint{font-size:13px;color:var(--mut);line-height:1.45;margin-top:10px}
+.st{list-style:none;display:grid;gap:12px}.st li{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--mut)}
+.st i{width:26px;height:26px;border-radius:50%;border:2px solid #cfd6ea;flex:none;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:900;color:#fff}
+.st .d{color:var(--ink)}.st .d i{background:var(--ok);border-color:var(--ok)}.st .n{color:var(--ink);font-weight:800}.st .n i{border-color:var(--sig);background:var(--sig)}
+.tec{display:flex;gap:14px;align-items:center}.tec img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e8ecf7}
+.err{background:#fff1f0;color:#b42318;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;display:none}
+footer{text-align:center;color:var(--mut);font-size:12px;line-height:1.5;margin-top:20px}
+</style>
+</head>
+<body>
+<header><div class="logo">URGI<i>.</i></div><span id="cod"></span></header>
+<main id="app"><p class="sub">Carregando...</p></main>
+<script>
+const SB='https://fwpqsegxjxmulfvizliq.supabase.co',KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE',WA='5511918313755';
+const q=new URLSearchParams(location.search),T=q.get('t')||'';let volta=q.get('volta')==='1'?8:0;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const post=async(u,b)=>{const r=await fetch(SB+u,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()};
+const zap=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+let D=null,last='';
+function err(m){const e=$('#err');if(e){e.textContent=m;e.style.display=m?'block':'none'}}
+function draw(){
+  const d=D;$('#cod').textContent=d.codigo;
+  const revis=d.versao>1&&d.orc==='enviado',dv=d.devido,falta=Math.max(0,d.total-d.pago);
+  const chegou=['aceito','em_andamento','concluido'].includes(d.status);
+  let h,s;
+  if(d.status==='cancelado'){h='Atendimento cancelado';s='Ficou com dúvida? Fale com a gente no WhatsApp.'}
+  else if(d.orc==='enviado'){h=revis?'Seu orçamento foi atualizado':`${d.nome?esc(d.nome)+', seu':'Seu'} orçamento está pronto`;s=revis?'Confira o valor novo. O serviço só segue com a sua aprovação.':'Confira e aprove. Nada é cobrado sem a sua aprovação.'}
+  else if(d.quitado){h='Tudo pago. Obrigado!';s=d.garantia_ate?`Sua garantia vai até ${new Date(d.garantia_ate+'T12:00').toLocaleDateString('pt-BR')}. Se o problema voltar, chame a URGI: voltamos para corrigir sem custo.`:''}
+  else if(dv&&dv.tipo==='sinal'){h='Orçamento aprovado';s='Agora falta o sinal para confirmar a visita. Ele é descontado do valor final.'}
+  else if(dv){h='Serviço concluído';s='Falta só o pagamento final.'}
+  else{h='Visita confirmada';s='Acompanhe por aqui. Este link se atualiza sozinho.'}
+  const temSinal=d.sinal>0,ap=d.orc==='aprovado';
+  const passos=[['Orçamento aprovado',ap],...(temSinal?[['Sinal pago',d.sinal_pago]]:[]),['Profissional confirmado',chegou],['Serviço concluído',d.cobrar_final],['Pagamento final',d.quitado]];
+  const prox=passos.findIndex(p=>!p[1]);
+  app.innerHTML=`<h1>${h}</h1><p class="sub">${s}</p>
+  ${d.status!=='cancelado'&&(d.orc==='enviado'||dv)?`<div class="card">${d.orc==='enviado'?`<button class="btn" id="ap">Aprovar orçamento de ${brl(d.total)}</button>${temSinal&&!d.sinal_pago?`<p class="hint">Depois de aprovar, você paga o sinal de ${brl(d.sinal)} para confirmar a visita.</p>`:''}`:
+    d.mp?`<button class="btn org" id="pg">Pagar ${dv.tipo==='sinal'?'o sinal':''} ${brl(dv.valor)}</button><p class="hint">Pix ou cartão, pelo Mercado Pago. O pagamento é para a URGI (RVC VENDAS LTDA). Não pague direto ao profissional.</p>`:`<a class="btn org" target="_blank" href="${zap('Olá! Quero pagar '+brl(dv.valor)+' do atendimento '+d.codigo+'.')}">Pagar ${brl(dv.valor)} com a URGI</a><p class="hint">O pagamento é para a URGI (RVC VENDAS LTDA). Não pague direto ao profissional.</p>`}<div id="err" class="err"></div></div>`:''}
+  ${d.tecnico?`<div class="card"><h2>Quem vai atender</h2><div class="tec">${/^data:image\//.test(d.tecnico.foto||'')?`<img src="${esc(d.tecnico.foto)}" alt="Foto do profissional">`:''}<div><b>${esc(d.tecnico.nome)}</b><div class="hint" style="margin-top:4px">Confira o rosto antes de abrir a porta.</div></div></div></div>`:''}
+  <div class="card"><h2>${esc(d.servico)}</h2>${d.texto?`<p class="tx">${esc(d.texto)}</p>`:''}${d.endereco||d.bairro?`<p class="hint" style="margin-bottom:12px">${esc([d.endereco,d.bairro,d.cidade].filter(Boolean).join(' · '))}</p>`:''}
+   <div class="ln t"><span>Total</span><b>${brl(d.total)}</b></div>${temSinal&&!d.sinal_pago?`<div class="ln"><span>Sinal para a visita</span><b>${brl(d.sinal)}</b></div>`:''}${d.pago>0?`<div class="ln ok"><span>Já pago</span><b>${brl(d.pago)}</b></div>`:''}${!d.quitado&&(d.pago>0||temSinal)?`<div class="ln"><span>${d.pago>0?'Falta pagar':'No fim do serviço'}</span><b>${brl(d.pago>0?falta:d.total-d.sinal)}</b></div>`:''}</div>
+  ${d.status!=='cancelado'?`<div class="card"><h2>Andamento</h2><ul class="st">${passos.map((p,i)=>`<li class="${p[1]?'d':i===prox?'n':''}"><i>${p[1]?'✓':''}</i>${p[0]}</li>`).join('')}</ul></div>`:''}
+  <a class="btn sec" target="_blank" href="${zap('Olá! Tenho uma dúvida sobre o atendimento '+d.codigo+'.')}">Falar com a URGI</a>
+  <footer>URGI Serviços · RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63 · Garantia de 30 dias</footer>`;
+  const a=$('#ap');if(a)a.onclick=async()=>{a.disabled=true;a.textContent='Aprovando...';try{const r=await post('/rest/v1/rpc/urgi_cliente_aprovar',{p_token:T,p_versao:d.versao});await load(true);if(!r.ok)err(r.erro);else scrollTo(0,0)}catch(e){a.disabled=false;a.textContent='Aprovar orçamento de '+brl(d.total);err('Sem conexão. Tente de novo.')}};
+  const g=$('#pg');if(g)g.onclick=async()=>{const t=g.textContent;g.disabled=true;g.textContent='Abrindo o pagamento...';err('');let r;try{r=await post('/functions/v1/urgi-pagar',{t:T})}catch(e){r={erro:'Sem conexão. Tente de novo.'}}if(r.ok&&/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.br)?\//.test(r.link))location.href=r.link;else{g.disabled=false;g.textContent=t;err(r.erro||'Não deu para abrir o pagamento. Tente de novo.')}};
+}
+async function load(f){let d;try{d=await post('/rest/v1/rpc/urgi_cliente',{p_token:T})}catch(e){if(!D)app.innerHTML='<h1>Sem conexão</h1><p class="sub">Verifique a internet e abra o link de novo.</p>';return}
+  if(!d||!d.codigo){app.innerHTML=`<h1>Link não encontrado</h1><p class="sub">Confira se abriu o link completo que a URGI mandou.</p><a class="btn sec" href="${zap('Olá! Meu link do atendimento não abriu.')}">Falar com a URGI</a>`;return}
+  const k=JSON.stringify(d);if(f||k!==last){last=k;D=d;draw()}}
+async function ciclo(){if(volta>0&&D&&D.devido){volta--;try{await post('/functions/v1/urgi-pagar',{t:T,conferir:true})}catch(e){}}await load()}
+(async()=>{await load();if(volta){history.replaceState(null,'','?t='+encodeURIComponent(T));ciclo()}})();
+setInterval(()=>{if(document.visibilityState==='visible'&&D)ciclo()},10000);
+</script>
+</body>
+</html>
