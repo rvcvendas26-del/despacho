@@ -67,7 +67,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
 <script>
 const SB='https://fwpqsegxjxmulfvizliq.supabase.co';
 const KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE';
-const WA='5511900000000';
+const WA=''; // número da URGI (só dígitos, com 55). Vazio = botão escondido
 const SERV=['Desentupidora','Chaveiro 24h','Caça vazamento','Eletricista','Guincho','Higienização','Dedetização','Ar-condicionado',"Caixa d'água",'Marido de aluguel','Carro socorro'];
 const $=s=>document.querySelector(s);const app=$('#app');
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()};
@@ -95,6 +95,14 @@ function bar(){return `<div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=s
 function err(m){const e=$('#err');if(e){e.textContent=m;e.style.display=m?'block':'none'}}
 function nav(back){return `<div id="err" class="err"></div><div style="display:grid;grid-template-columns:${back?'1fr 2fr':'1fr'};gap:10px;margin-top:16px">${back?'<button class="btn sec" id="bk">Voltar</button>':''}<button class="btn" id="nx">${step===4?'Enviar cadastro':'Continuar'}</button></div>`}
 
+function entrar(){
+  app.innerHTML=`<h1>Já tenho<br>cadastro</h1><p class="sub">Entre com seu CPF e o código de 6 números. Para gerar o código, abra a URGI onde você fez o cadastro. Perdeu o acesso? Peça o código para a central.</p>
+  <div class="card"><label>CPF</label><input id="eCpf" inputmode="numeric"><label>Código</label><input id="eCod" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <div id="err" class="err"></div><div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px"><button class="btn sec" id="bk">Voltar</button><button class="btn" id="nx">Entrar</button></div></div>`;
+  mask($('#eCpf'),mCPF);$('#bk').onclick=()=>render();
+  $('#nx').onclick=async()=>{if(!cpfOk($('#eCpf').value))return err('CPF inválido. Confira os números.');if(onlyD($('#eCod').value).length!==6)return err('O código tem 6 números.');
+    const b=$('#nx');b.disabled=true;err('');try{const r=await rpc('urgi_codigo_entrar',{p_cpf:$('#eCpf').value,p_codigo:$('#eCod').value});if(!r.ok){b.disabled=false;return err(r.erro)}TOKEN=r.token;ls.set('urgi_token',TOKEN);render()}catch(e){b.disabled=false;err('Falha de conexão. Tente de novo.')}}
+}
 function render(){
   if(TOKEN)return home();
   if(step===0){app.innerHTML=`<h1>Seja parceiro<br>da URGI</h1><p class="sub">Cadastro grátis. Depois da análise você passa a receber chamados perto de onde atende. Você escolhe quais aceitar.</p>${bar()}
@@ -105,7 +113,8 @@ function render(){
   <label>E-mail (opcional)</label><input id="email" type="email" value="${esc(F.email)}">
   <label>Você atende como</label><div class="seg" id="tipo">${[['autonomo','Autônomo'],['mei','MEI'],['empresa','Empresa']].map(([v,t])=>`<label class="${F.tipo===v?'on':''}"><input type="radio" name="tp" value="${v}">${t}</label>`).join('')}</div>
   <div id="cnpjBox" class="${F.tipo==='autonomo'?'hide':''}"><label>CNPJ</label><input id="cnpj" inputmode="numeric" value="${esc(F.cnpj)}"><label>Nome da empresa</label><input id="empresa" value="${esc(F.empresa)}"></div>
-  ${nav(false)}</div>`;
+  ${nav(false)}</div><button class="btn sec" id="jaTenho">Já tenho cadastro</button>`;
+  $('#jaTenho').onclick=entrar;
   mask($('#cpf'),mCPF);mask($('#tel'),mTel);mask($('#cnpj'),mCNPJ);
   $('#tipo').querySelectorAll('label').forEach(l=>l.onclick=()=>{F.tipo=l.querySelector('input').value;$('#tipo').querySelectorAll('label').forEach(x=>x.classList.toggle('on',x===l));$('#cnpjBox').classList.toggle('hide',F.tipo==='autonomo')});
   $('#nx').onclick=async()=>{F.nome=$('#nome').value.trim();F.cpf=$('#cpf').value;F.nasc=$('#nasc').value;F.telefone=$('#tel').value;F.email=$('#email').value.trim();F.cnpj=$('#cnpj').value;F.empresa=$('#empresa').value.trim();
@@ -182,6 +191,23 @@ function render(){
 function shrink(file){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=900;let w=img.width,h=img.height;const s=Math.min(1,M/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};img.src=u})}
 
 /* ================= ÁREA DO PARCEIRO ================= */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const b64=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function assinar(){const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub){const k=await rpc('urgi_push_chave',{});sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)})}
+  const r=await rpc('urgi_push_salvar',{p_token:TOKEN,p_sub:sub.toJSON()});if(!r.ok)throw new Error(r.erro||'falhou')}
+async function avisos(){
+  const el=$('#avisos');if(!el||ME.status==='bloqueado')return;
+  const show=(t,d,b)=>{el.classList.remove('hide');el.innerHTML=`<h2 style="margin:0 0 4px">${t}</h2><div class="hint" style="margin:0">${d}</div>${b?`<button class="btn ${b[1]}" id="avB" style="margin-top:12px">${b[0]}</button>`:''}`};
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){if(IOS)show('Avisos no celular','No iPhone, os avisos funcionam depois que você instala o app na Tela de Início (iOS 16.4 ou mais novo).');return}
+  if(Notification.permission==='denied')return show('Avisos bloqueados','Libere as notificações da URGI nas configurações do celular para ser avisado na hora.');
+  if(Notification.permission==='granted'&&ls.get('urgi_av')!=='off'){try{await assinar();show('🔔 Avisos ligados','Você é avisado quando a URGI passar um chamado para você. Aceitar é sempre escolha sua.',['Desligar avisos','sec']);
+      $('#avB').onclick=async()=>{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await rpc('urgi_push_remover',{p_token:TOKEN,p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}ls.set('urgi_av','off');avisos()};return}catch(e){return show('Avisos no celular','Não deu para ligar os avisos neste aparelho. Abra pelo Chrome (Android) ou pelo app instalado (iPhone).',['Tentar de novo','sec']),$('#avB').onclick=avisos}}
+  show('Receba os chamados na hora','Ligue os avisos para saber do chamado mesmo com o app fechado.',['Ligar avisos','org']);
+  $('#avB').onclick=async()=>{ls.set('urgi_av','on');await Notification.requestPermission();avisos()};
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='urgi-atualizar'&&TOKEN){ME&&ME.status==='homologado'?loadCh():home()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TOKEN&&ME&&ME.status!=='bloqueado')ME.status==='homologado'?loadCh():home()});
 let ME=null,CH=[],watch=null,lastSent=0,poll=null;
 async function home(){
   try{ME=await rpc('urgi_meu',{p_token:TOKEN})}catch(e){app.innerHTML='<div class="empty">Sem conexão. Tente de novo em instantes.</div>';return}
@@ -190,13 +216,17 @@ async function home(){
   const s=stMap[ME.status]||stMap.analise;
   $('#hdrSt').textContent=ME.nome.split(' ')[0];
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  app.innerHTML=`${standalone?'':`<div class="inst"><b>Instale o app:</b> no Android toque em ⋮ › <b>Instalar app</b>. No iPhone, no Safari, toque em Compartilhar › <b>Adicionar à Tela de Início</b>.</div>`}
+  app.innerHTML=`${standalone?'':`<div class="inst">${IOS?`<b>Instale o app no iPhone</b><br>1. No Safari, toque em Compartilhar › <b>Adicionar à Tela de Início</b>.<br>2. Abra a URGI pelo ícone novo e toque em <b>Já tenho cadastro</b>.<br>3. Digite seu CPF e o código abaixo.<div id="codBox" style="margin-top:10px"><button class="btn org" id="gCod">Gerar meu código</button></div>`:`<b>Instale o app:</b> no Chrome, toque em ⋮ › <b>Instalar app</b> (ou Adicionar à tela inicial).`}</div>`}
   <div class="card"><div class="st"><span class="dot" style="background:${s[0]}"></span><div><span class="badge" style="background:${s[0]}22;color:${s[0]}">${s[1]}</span></div></div><p class="sub" style="margin:10px 0 0">${esc(ME.obs_status||s[2])}</p></div>
+  <div class="card hide" id="avisos"></div>
   ${ME.status==='homologado'?`<div class="card tog"><div><h2 style="margin:0">Estou disponível</h2><div class="hint" id="avTxt">${ME.disponivel?'Recebendo chamados perto de você':'Desligado: você não recebe chamados'}</div></div><button class="sw ${ME.disponivel?'on':''}" id="sw" aria-label="Disponível"></button></div>
   <h2 style="margin:18px 0 10px">Chamados</h2><div id="lista"><div class="empty">Carregando...</div></div>`:''}
   <div class="card"><h2>Seus serviços</h2><div class="chips">${(ME.servicos||[]).map(x=>`<label class="on" style="cursor:default">${esc(x)}</label>`).join('')}</div><div class="hint" style="margin-top:10px">${esc(ME.bairro)} · ${esc(ME.cidade)} · até ${ME.raio_km} km</div></div>
-  <a class="btn sec" href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Sou parceiro da URGI ('+ME.nome+') e preciso de ajuda.')}" target="_blank" style="text-decoration:none">Falar com a central</a>
-  <p class="hint" style="text-align:center;margin-top:14px">Guarde este aparelho: seu acesso fica salvo nele.</p>`;
+  ${WA?`<a class="btn sec" href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Sou parceiro da URGI ('+ME.nome+') e preciso de ajuda.')}" target="_blank" style="text-decoration:none">Falar com a central</a>`:''}
+  <p class="hint" style="text-align:center;margin-top:14px">Seu acesso fica salvo neste aparelho. Vai trocar de celular? <a href="#" id="gCod2" style="color:var(--ac);font-weight:700">Gerar código de acesso</a></p><div id="codBox2"></div>`;
+  const gera=(b,box)=>{const el=$(b);if(el)el.onclick=async e=>{e.preventDefault();let r;try{r=await rpc('urgi_codigo_gerar',{p_token:TOKEN})}catch(x){return alertBox('Sem conexão. Tente de novo.')}if(r.ok)$(box).innerHTML=`<div style="background:#fff;color:var(--ink);border-radius:14px;padding:12px;text-align:center"><div style="font-size:32px;font-weight:900;letter-spacing:.2em">${esc(r.codigo)}</div><div class="hint">Vale por 30 minutos e serve uma vez. Não passe para ninguém.</div></div>`}};
+  gera('#gCod','#codBox');gera('#gCod2','#codBox2');
+  avisos();
   if(ME.status!=='homologado')return;
   $('#sw').onclick=()=>toggle(!ME.disponivel);
   if(ME.disponivel)startGeo();
