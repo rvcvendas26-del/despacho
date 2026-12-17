@@ -2559,7 +2559,7 @@ function renderPedidos(L){ if(PED_SO&&pedidosDe(LINHAS)[PED_SO]){ renderPedidosA
         I.appendChild(x); });
       const G=[]; const era=p.prazo===somaDia(h,-1)?'era ontem':'era '+dm3(p.prazo);
       if(p.foi) G.push(['k','Enviado']); else if(p.fim) G.push(['k',p.late?'Pronto, falta despachar':'Finalizado']); else if(p.late) G.push(['l','Atrasado · '+era]);
-      if(!p.foi&&!p.fim){ if(p.prod) G.push(['p','Em produção']); if(p.logo) G.push(['w',p.st.logo==='vetor'?'Vetorizando a logo':'Falta a logo']); if(p.falta) G.push(['','Comprar '+p.falta]); if(p.prazo>h&&(FD!=='am'||n)) G.push(['',p.prazo==='9999'?'Sem prazo':(p.prazo===am?'Amanhã':sem3(p.prazo).slice(0,3)+' '+dm3(p.prazo))]); }
+      if(!p.foi&&!p.fim&&!p.late){ if(p.prod) G.push(['p','Em produção']); else if(p.prazo>h&&(FD!=='am'||n)) G.push(['',p.prazo==='9999'?'Sem prazo':'Despacha '+(p.prazo===am?'amanhã':sem3(p.prazo).slice(0,3)+' '+dm3(p.prazo))]); }
       G.forEach(([cl,t])=>{ const s=document.createElement('span'); s.className='tg3 '+cl; s.textContent=t; d.querySelector('.g').appendChild(s); });
       { const lk=p.foi?null:linkPlat(p.k,p.ls[0]); if(lk&&lk.u){ const c=document.createElement('a'); c.className='ch3'; c.href=lk.u; c.target='_blank'; c.rel='noopener'; c.innerHTML=ic3('chat')+'<span>Abrir chat</span>'; c.onclick=()=>{ try{ navigator.clipboard&&navigator.clipboard.writeText(String(p.k)); }catch(e){} }; d.appendChild(c); } }
       d.querySelector('.op').onclick=()=>ficha3(p.k); const ck=d.querySelector('.ckz'); ck.setAttribute('aria-label',(p.fim&&!p.atr?'Voltar ':'Finalizar ')+p.cli); ck.setAttribute('aria-pressed',p.fim); if(p.foi) ck.disabled=true; ck.onclick=()=>p.fim&&!p.atr?reabrir3(p.k):finalizar3(p.k); lz.appendChild(d); });
