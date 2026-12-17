@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Central do Marcos</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
 <meta name="apple-mobile-web-app-title" content="Central">
@@ -56,6 +56,7 @@ const entra=()=>{const T=document.createElement('div');T.id='ent';T.innerHTML='<
 const abre=async()=>{await lembra();pronto();await le();const t=()=>{if(!document.hidden&&TK)le()};setInterval(t,12e3);addEventListener('visibilitychange',t);addEventListener('online',t);
  if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!ls.get('central_inst')){ls.set('central_inst','1');folha('<b>Coloque a Central na tela do iPhone</b><p>1. Toque em Compartilhar, o quadrado com a seta para cima.</p><p>2. Escolha Adicionar à Tela de Início.</p><p>3. Abra pelo ícone novo. Ela pede o código mais uma vez e abre em tela cheia.</p><button data-x class="p">Entendi</button>')}};
 addEventListener('DOMContentLoaded',()=>TK&&/^k_[0-9a-f]{64}$/.test(TK)?abre():entra());
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));let ult=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-ult<350&&!e.target.closest('input,textarea'))e.preventDefault();ult=n},{passive:false});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch?.(()=>{})})();
 </script>
 <style>
@@ -486,6 +487,7 @@ body{background:var(--bg);padding:0}
 .ti3{display:block;font-size:13px!important;line-height:1.3;color:var(--mut);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s3{font-size:12px!important;margin-top:1px}.s3:empty{display:none}
 .pc .g{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pc .g:empty{display:none}.tg3{margin:0;padding:4px 10px;border-radius:9px}.tg3.w{background:#ffe08a;color:#3a2a00}
 .pc.fim .v3,.pc.fim .i,.pc.atr.fim .i{text-decoration:none;color:inherit}.pc.fim .nm3{color:var(--ok)}.pc.fim .cr3,.pc.fim .tm3{opacity:.75}.pc.fim b{text-decoration:line-through;text-decoration-thickness:2px}
+*{touch-action:manipulation}input,textarea,select{font-size:max(16px,1em)}html,body{overflow-x:hidden;max-width:100%}
 html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none;background:var(--bg)}body{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #ent{position:fixed;inset:0;z-index:999;background:#0b0c0e;color:#fff;display:grid;place-items:center;padding:24px;font:17px/1.45 Onest,-apple-system,sans-serif}#ent form{width:min(340px,100%);text-align:center;margin-bottom:14vh}#ent img{border-radius:20px}#ent h1{font-size:34px;font-weight:800;letter-spacing:-.04em;margin:18px 0 6px;color:#fff}#ent p{margin:0 0 22px;color:#b4b7bd}#ent input{width:100%;height:68px;border-radius:18px;border:0;background:#1c1d21;color:#fff;text-align:center;font:700 32px/1 Onest,sans-serif;letter-spacing:.28em;text-indent:.28em;margin-bottom:12px}#ent input::placeholder{color:#4b4e55}#eB{width:100%;height:58px;border:0;border-radius:18px;background:#c8f24a;color:#11130a;font:700 18px Onest,sans-serif}#eB:disabled{opacity:.6}#ent #eE{color:#ff9c90;margin:14px 0 0;min-height:24px}#eR{background:none;border:0;color:#c8f24a;font:600 16px Onest,sans-serif;min-height:48px}#ent [hidden]{display:none}#ent :focus-visible{outline:3px solid #c8f24a;outline-offset:2px}
 .cx{position:fixed;inset:0;z-index:998;background:#0008;display:grid;align-items:end;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.cx>div{background:var(--card);color:var(--ink);border-radius:28px;padding:22px;width:min(460px,100%);margin:auto auto 0}.cx b{font-size:21px;letter-spacing:-.02em}.cx p{margin:8px 0;color:var(--mut)}.cx button{width:100%;min-height:54px;border:0;border-radius:17px;margin-top:10px;font:700 17px Onest,sans-serif;background:var(--bg);color:var(--ink)}.cx .p{background:var(--ink);color:var(--bg)}
@@ -2655,7 +2657,7 @@ setTipo('contagem');
   }catch(e){ clearTimeout(timer); $('sub').textContent='Erro ao carregar.'; }
 })();
 </script>
-<template id="ctpl"><style>
+<template id="ctpl"><style>*{touch-action:manipulation}input,textarea,select{font-size:max(16px,1em)}
 :host{display:block;--slab:light-dark(#0f1112,#191c1e);--k:#c8f24b;--r:#ff7a3d;--u:#2f62ff;--bad:light-dark(#c9261b,#ff7a70)}
 *{box-sizing:border-box;min-width:0}
 :host{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums}
