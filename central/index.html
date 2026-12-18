@@ -2872,6 +2872,20 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:11px 10px 11
  <textarea id="txt" aria-label="Seu recado" placeholder="O que você precisa?"></textarea>
  <div class="cv" id="cv"></div>
 </section>
+<section class="v" id="v-fin">
+<style>
+.fh{background:var(--slab);color:#f3f4f2;border-radius:24px;padding:22px}.fh p{color:#b4babb;font-size:15px}.fh .big{font-size:clamp(38px,7vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.ac span{background:#ffffff12;border:1px solid #ffffff1f;border-radius:14px;padding:8px 12px;font-size:14px}.ac b{display:block;font-size:17px;color:#fff}
+.fe{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}@media(max-width:800px){.fe{grid-template-columns:1fr 1fr;gap:10px}.fe>div{padding:14px}.fe .n{font-size:22px!important}.fe p{font-size:12.5px}.fe h3{font-size:13px}}.fe>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:22px;padding:16px}.fe h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}.fe .n{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:8px}.fe .n.neg{color:var(--bad)}.fe p{font-size:14px;color:var(--mut);margin-top:4px}
+.fl{display:grid;gap:0}.fl li{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}.fl li:last-child{border:0}.fl small{display:block;color:var(--mut);font-size:13px}.fl b{white-space:nowrap}.fl .neg{color:var(--bad)}.fl .pos{color:#16a34a}
+.fv{background:var(--soft);border-radius:20px;padding:18px;font-size:15px;line-height:1.5}.fv b{display:block;font-size:17px;margin-bottom:4px}
+.ec{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ec button{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+</style>
+ <div class="fh"><p>Dinheiro nas contas agora</p><div class="big" id="fsal">–</div><p id="fsalt"></p><div class="ac" id="fcon"></div></div>
+ <div class="blk"><div class="hd"><h2>Resultado do mês</h2><span class="mut sm" id="fmes"></span></div><div class="fe" id="femp"></div></div>
+ <div class="blk duo"><div><div class="hd"><h2>Contas a pagar</h2></div><ul class="fl" id="fpag"></ul></div><div><div class="hd"><h2>Dívidas</h2></div><ul class="fl" id="fdiv"></ul></div></div>
+ <div class="blk"><div class="hd"><h2>Para separar</h2><span class="mut sm">de qual empresa é este gasto?</span></div><ul class="fl" id="fsep"></ul></div>
+</section>
 <section class="v" id="v-agenda">
  <div class="duo"><div><div class="hd"><h2>O que vem pela frente</h2></div><ul class="ag" id="agt"></ul></div><div><div class="hd"><h2>O que roda sozinho</h2></div><table><tbody id="rot"></tbody></table></div></div>
 </section>
@@ -2888,8 +2902,8 @@ const dm=s=>String(s).slice(8,10)+'/'+String(s).slice(5,7),sem=s=>D(s).toLocaleD
 const E={K:['Krates','krates'],R:['Ruvo','ruvo'],U:['URGI','urgi']};
 const CH={K:'https://claude.ai/chat/4aed2633-bb05-44bc-8c8c-2dbe2334e4cf',R:'https://claude.ai/chat/13ad30e5-70fc-49a9-8244-ae9c0580b102',U:'https://claude.ai/chat/68514065-ada5-3add-b48d-71f215ef87e8'};
 const LK={K:[['Painel de Vendas','https://claude.ai/artifact/UzRxPkURvWek67yQdoBRwi'],['PDV','https://claude.ai/artifact/Myu379yDYps2e4G6FhjRHQ'],['Plano de crescimento','https://claude.ai/artifact/YJBuDjKxRLPzJ9RyUGQsvz'],['Conversa da Krates',CH.K]],R:[['Painel RUVO','https://claude.ai/artifact/3cuR3Lm8hPhABWRfGuJWWD'],['Site','https://ruvocompany.com.br'],['Conversa da Ruvo',CH.R]],U:[['Central da URGI','https://app.urgi.com.br/central/'],['Site','https://urgi.com.br'],['Estrutura do sistema','https://claude.ai/artifact/CcuwomQBBEeCe3cm58HJPy'],['Conversa da URGI',CH.U]]};
-const IC={geral:'<path d="M3 12 12 4l9 8v8h-6v-6H9v6H3z"/>',krates:'<path d="M8 4 3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>',ruvo:'<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',urgi:'<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',falar:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',agenda:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>'};
-const VS=[['geral','Visão geral','Geral'],['falar','Falar com o Claude','Falar'],['krates','Krates','Krates'],['ruvo','Ruvo','Ruvo'],['urgi','URGI','URGI'],['agenda','Agenda','Agenda']];
+const IC={geral:'<path d="M3 12 12 4l9 8v8h-6v-6H9v6H3z"/>',krates:'<path d="M8 4 3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>',ruvo:'<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',urgi:'<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',falar:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',agenda:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',fin:'<path d="M3 7h15a3 3 0 0 1 3 3v8H3z"/><path d="M3 7l12-4v4M16 13h2"/>'};
+const VS=[['geral','Visão geral','Geral'],['falar','Falar com o Claude','Falar'],['krates','Krates','Krates'],['ruvo','Ruvo','Ruvo'],['urgi','URGI','URGI'],['fin','Financeiro','Caixa'],['agenda','Agenda','Agenda']];
 const mob=matchMedia('(max-width:800px)');
 const nav=root.querySelector('nav');
 VS.forEach(([k,t,c])=>{const b=document.createElement('button');b.dataset.v=k;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+IC[k]+'</svg><span>'+c+'</span>';nav.append(b)});
@@ -2902,7 +2916,7 @@ const ver=()=>{const h=location.hash.slice(1);if(VS.some(v=>v[0]===h))aba=h;else
 const ir=k=>{aba=k;if(k==='krates')abreSub('ped');mostra();scrollTo(0,0)};
 nav.onclick=e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v)};addEventListener('hashchange',ver);
 $$('.lk').forEach(d=>d.innerHTML=(d.dataset.e==='K'?'<button data-s="cus">Custos</button><button data-s="fol">Folhas de produção</button>':'')+LK[d.dataset.e].map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(''));
-let mesF=null,db=null,S={},P={},sel=null,filtro=null;
+let mesF=null,db=null,S={},P={},F={},sel=null,filtro=null;
 const tot=d=>N(d.ml)+N(d.tt)+N(d.sh)+N(d.si);
 const grupos=()=>krPedidos().filter(p=>!p.fim).map(p=>({pedido:p.k,cli:p.cli,plat:p.plat,prazo:p.prazo,prod:p.prod,it:p.ls.map(l=>({qtd:l.qtd,peca:pecaNome(l.peca),cor:corLimpa(l.cor)}))}));
 const real=()=>(S.ruvo?.resp||[]).filter(r=>!r.a);
@@ -2914,6 +2928,19 @@ const finDia=d=>{const v=S.vendas||{},imp=N(v.imposto??.06),ad=S.ads?.dias?.[d.d
 const pintaFin=d=>{const f=finDia(d),ym=d.d.slice(0,7),dsM=(S.vendas?.dias||[]).filter(x=>x.d.startsWith(ym));let T=0,L=0,C=0,A=0,semAd=0;dsM.forEach(x=>{const g=finDia(x);T+=g.t;L+=g.liq;A+=N(g.ad);if(!g.temAd&&g.t)semAd++});Object.entries(S.cancelados?.dias||{}).forEach(([k,x])=>{if(k.startsWith(ym))C+=N(x.v)});
  $('fin').innerHTML=`<div><span>Vendido</span><b>${R$(f.t)}</b><small>${N(d.ped)} ${N(d.ped)===1?'pedido':'pedidos'}</small></div><div class="${f.c.v?'no':''}"><span>Cancelados</span><b>${R$(f.c.v)}</b><small>${f.c.n} ${f.c.n===1?'pedido':'pedidos'}</small></div><div class="${f.temAd&&f.ad>0?'ruim':''}"><span>Ads</span><b>${f.temAd?R$(f.ad):'–'}</b><small>${f.temAd?'gasto no dia':'ainda não lido'}</small></div><div class="${f.liq>0?'ok':'no'}"><span>Lucro líquido</span><b>${R$(f.liq)}</b><small>${f.t?Math.round(f.liq/f.t*100)+'% da venda':'—'}</small></div>`;
  $('finm').innerHTML=`<div><span>Lucro líquido no mês</span><b class="">${R$(L)}</b></div><div><span>Cancelados no mês</span><b>${R$(C)}</b></div>${A?`<div><span>Ads no mês</span><b>${R$(A)}</b></div><div><span>Margem</span><b>${T?Math.round(L/T*100):0}%</b></div>`:''}<small>Lucro líquido = venda − taxas − custo da peça − devoluções − imposto${A?' − Ads':''}.${semAd?' Ads entra quando a leitura diária roda (21h30).':''}</small>`};
+const EMP={K:'Krates',R:'Ruvo',U:'URGI',P:'Pastelaria',E:'Pessoal'};
+const pintaDinheiro=()=>{if(!$('fsal'))return;const C=F.contas?.l||[],ym=iso().slice(0,7),L=Object.entries(F['lanc_'+ym.replace('-','_')]?.m||{}).map(([id,x])=>({id,...x}));
+ const tot=C.reduce((s,c)=>s+N(c.saldo),0);$('fsal').textContent=C.length?R$(tot):'–';
+ $('fsalt').innerHTML=C.length?'Atualizado '+X(F.contas.at?quando(F.contas.at):''):'Assim que você ligar o Nubank e o C6 pelo Open Finance, o saldo de cada conta aparece aqui sozinho, todo dia.';
+ $('fcon').innerHTML=C.map(c=>`<span>${X(c.banco)} ${X(c.tipo||'')}<b>${R$(c.saldo)}</b></span>`).join('');
+ $('fmes').textContent=D(ym+'-15').toLocaleDateString('pt-BR',{month:'long'});
+ const fe=S.fechamento?.meses?.[ym];const g={};L.forEach(x=>{const k=x.emp||'?';(g[k]??={e:0,s:0});N(x.v)>0?g[k].e+=N(x.v):g[k].s+=-N(x.v)});
+ $('femp').innerHTML=Object.entries(EMP).map(([k,n])=>{let e=g[k]?.e||0,sa=g[k]?.s||0,obs='';if(k==='K'&&!L.length&&fe){e=N(fe.rec);sa=N(fe.taxas)+N(fe.cmv)+N(fe.perda)+N(fe.rec)*N(S.fechamento.imposto);obs='pelas vendas dos marketplaces'}const sb=e-sa,tem=e||sa;return `<div><h3>${n}${k==='E'?'':''}</h3><div class="n ${sb<0?'neg':''}">${tem?R$(sb):'–'}</div><p>${tem?(k==='E'?'Entrou '+R$(e)+' · gastou '+R$(sa):'Entrou '+R$(e)+' · saiu '+R$(sa)):'Aguardando os dados do banco'}${obs?'<br>'+obs:''}</p></div>`}).join('');
+ const hj=iso(),fx=(F.fixas?.l||[]).map(x=>{const d=new Date();let v=new Date(d.getFullYear(),d.getMonth(),N(x.dia));if(iso(v)<hj)v=new Date(d.getFullYear(),d.getMonth()+1,N(x.dia));return{...x,quando:iso(v)}}).sort((a,b)=>a.quando.localeCompare(b.quando));
+ $('fpag').innerHTML=fx.length?fx.slice(0,12).map(x=>`<li><span>${X(x.t)}<small>${dm(x.quando)} · ${X(EMP[x.emp]||'')}</small></span><b>${R$(x.v)}</b></li>`).join(''):'<li><span class="mut">As contas fixas aparecem sozinhas quando o banco estiver ligado (débitos que se repetem todo mês).</span></li>';
+ const dv=F.dividas?.l||[];$('fdiv').innerHTML=dv.length?dv.map(x=>`<li><span>${X(x.t)}<small>${X(x.banco||'')}${x.parc?' · parcela '+R$(x.parc):''}${x.fim?' · termina '+X(x.fim):''}</small></span><b class="neg">${R$(x.saldo)}</b></li>`).join(''):'<li><span class="mut">Empréstimos e cartão aparecem aqui pelo Open Finance.</span></li>';
+ const sp=L.filter(x=>!x.emp||x.emp==='?').slice(0,20);$('fsep').innerHTML=sp.length?sp.map(x=>`<li style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span>${X(x.desc)}<small>${dm(x.d)} · ${X(x.conta||'')}</small></span><b class="${N(x.v)<0?'neg':'pos'}">${R$(x.v)}</b></div><div class="ec">${Object.entries(EMP).map(([k,n])=>`<button data-fe="${k}" data-fl="${X(x.id)}">${n}</button>`).join('')}</div></li>`).join(''):'<li><span class="mut">Nada para separar. Eu separo sozinho o que dá para reconhecer; o que eu não souber aparece aqui para você tocar em qual empresa é.</span></li>'};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fe]');if(!b)return;const ym=iso().slice(0,7).replace('-','_'),k='lanc_'+ym,doc=F[k];if(!doc)return;b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);try{const m={...doc.m,[b.dataset.fl]:{...doc.m[b.dataset.fl],emp:b.dataset.fe,manual:true}};await db.doc('fin/'+k).set({...doc,m});}catch(err){b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=false)}});
 const pintaDia=()=>{const d=sel;if(!d)return;pintaFin(d);$('dia').innerHTML=`<strong>${d.d===iso()?'Hoje':X(sem(d.d)+' '+dm(d.d))}</strong><span><strong>${R$(tot(d))}</strong> em ${N(d.ped)} ${N(d.ped)===1?'pedido':'pedidos'}</span>`};
 const pintaFec=()=>{const f=S.fechamento,ks=Object.keys(f?.meses||{}).sort().reverse();if(!ks.length){$('fec').innerHTML='<li>Sem fechamento ainda.</li>';return}if(!ks.includes(mesF))mesF=ks[0];
  const m=f.meses[mesF],at=iso().slice(0,7),[y,mm]=mesF.split('-').map(Number),dd=new Date(y,mm,0).getDate(),d=mesF===at?new Date().getDate():dd,fr=mesF>=f.frete.desde?N(f.frete.valor)*N(f.frete.dias)/7*d:0,imp=N(m.rec)*N(f.imposto),sb=N(m.rec)-N(m.taxas)-N(m.cmv)-N(m.perda)-imp-fr,nm=k=>D(k+'-15').toLocaleDateString('pt-BR',{month:'long'});
@@ -2922,7 +2949,7 @@ const pintaFec=()=>{const f=S.fechamento,ks=Object.keys(f?.meses||{}).sort().rev
  $('fec').innerHTML=L.map(l=>{let a=0,w=100;if(!l[2]){x+=l[1];a=pc(x);w=pc(-l[1])}return `<li class="${l[2]||''}"><span>${l[0]}</span><div class="t"><i style="left:${a}%;width:${w}%"></i></div><b>${l[2]?'':'−'}${R$(Math.abs(l[1]))}</b></li>`}).join('')+`<li class="fi ${sb<0?'ng':''}"><span>Sobra antes dos anúncios</span><div class="t"><i style="left:0;width:${pc(sb)}%"></i></div><b>${sb<0?'−':''}${R$(Math.abs(sb))}</b></li>`;
  $('kn').textContent=`O CMV é ${Math.round(m.cmv/(m.rec||1)*100)}% do que você vendeu. Compras lançadas no mês: ${N(m.compPc)} peças lisas, ${R$(m.comp)}${N(m.semCusto)?' (mais '+m.semCusto+' sem custo cadastrado)':''}. `+(fr?`Motoboy: R$ ${N(f.frete.valor)} por busca, ${N(f.frete.dias)} dias por semana${mesF===at?', contado até hoje':''}. `:'Motoboy não entra neste mês. ')+'Anúncios pagos ainda não entram na conta.'};
 $('fm').onclick=e=>{const b=e.target.closest('button');if(b){mesF=b.dataset.m;pintaFec()}};
-const pinta=()=>{const h=iso(),v=S.vendas,m=h.slice(0,7);
+const pinta=()=>{try{pintaDinheiro()}catch(e){console.error(e)}const h=iso(),v=S.vendas,m=h.slice(0,7);
  const ds=(v?.dias||[]).filter(d=>d.d.slice(0,7)===m),sm=f=>ds.reduce((s,d)=>s+N(f(d)),0),fat=sm(tot),n=+h.slice(8),ult=new Date(+h.slice(0,4),+h.slice(5,7),0).getDate(),meta=N(v?.meta),proj=fat/n*ult;
  const luc=fat-sm(d=>d.taxas)-sm(d=>d.custo)-sm(d=>d.perda)-fat*N(v?.imposto)-(m>='2026-12'?N(S.fechamento?.frete?.valor)*N(S.fechamento?.frete?.dias)/7*n:0);
  quandoT();
@@ -2969,7 +2996,8 @@ $('cv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('t
  db=window.claude?.use?await claude.use('db'):null;if(!db){clearTimeout(t);$('msg').textContent='Abra pelo Claude, com a sua conta, para ver os dados.';return}
  const er=()=>{$('msg').textContent='Não consegui carregar os dados.'};
  db.collection('central').onSnapshot(q=>{clearTimeout(t);q.docs.forEach(d=>S[d.id]=d.data());pinta()},er);
- db.collection('pend').onSnapshot(q=>{P={};q.docs.forEach(d=>P[d.id]=d.data());pinta()},er)})();
+ db.collection('pend').onSnapshot(q=>{P={};q.docs.forEach(d=>P[d.id]=d.data());pinta()},er);
+ db.collection('fin').onSnapshot(q=>{F={};q.docs.forEach(d=>F[d.id]=d.data());pintaDinheiro()},er)})();
 
 window.centralPinta=()=>{if(aba==='krates'&&sub!=='mes'&&KV.includes(view)&&view!==sub){sub=view;mostra()}if(Object.keys(S).length)pinta();else{pintaSeg();quandoT()}};
 window.centralFala=t=>{ir('falar');$('txt').value=t;$('txt').focus()};
