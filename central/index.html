@@ -2869,10 +2869,27 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:11px 10px 11
 .ol li{padding:13px 0;border-top:1px solid var(--line)}.ol li:first-child{border:0}.ol .res{margin-top:6px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.ol .s{font-weight:700;font-size:14px;margin-left:8px}
 </style>
 <section class="v" id="v-falar">
- <style>.cv{display:grid;gap:10px;margin-top:14px}.cv button{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding:0 20px;border-radius:20px;background:var(--card);font-weight:700;font-size:18px}.cv svg{width:22px;height:22px}#txt{width:100%;min-height:130px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:18px;resize:vertical}.fl{color:var(--mut);margin:0 0 14px}</style>
- <p class="fl">Fale pelo microfone do teclado ou escreva. Ao escolher a conversa, o recado já vai copiado: é só colar.</p>
- <textarea id="txt" aria-label="Seu recado" placeholder="O que você precisa?"></textarea>
- <div class="cv" id="cv"></div>
+ <style>
+ .mx{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0 6px;text-align:center}
+ #mxo{width:min(56vw,210px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4b6bff,#1d3fd6 60%,#10248a);color:#fff;display:grid;place-items:center;box-shadow:0 20px 60px #2447ff66,inset 0 2px 0 #ffffff40;position:relative;transition:transform .15s}
+ #mxo:active{transform:scale(.96)}#mxo svg{width:34%;height:34%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+ #mxo::before,#mxo::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid #4b6bff66;opacity:0}
+ #mxo.ouve::before{animation:mxp 1.4s infinite}#mxo.ouve::after{animation:mxp 1.4s .7s infinite}#mxo.ouve{background:radial-gradient(circle at 35% 30%,#ff8a3d,#ff5a1f 60%,#c33b0b);box-shadow:0 20px 60px #ff5a1f66}
+ #mxo.pensa{animation:mxr 1s infinite alternate}#mxo.fala{background:radial-gradient(circle at 35% 30%,#3ddc84,#17a95b 60%,#0b6b38);box-shadow:0 20px 60px #17a95b66}
+ @keyframes mxp{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}@keyframes mxr{to{transform:scale(1.05)}}
+ #mxe{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:8px}#mxp{color:var(--mut);min-height:22px;font-size:16px;max-width:520px}
+ .mxs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}.mxs button{min-height:42px;padding:0 15px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px}
+ #mxc{display:flex;flex-direction:column;gap:10px;margin-top:16px}.mb{max-width:90%;padding:13px 16px;border-radius:20px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.45}.mb.eu{align-self:end;background:#1d3fd6;color:#fff}
+ .mb .ac2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mb .ac2 button{min-height:40px;padding:0 14px;border-radius:12px;background:#1d3fd6;color:#fff;font-weight:700;font-size:14px}.mb .ac2 button.s{background:transparent;border:1px solid var(--line);color:var(--ink)}
+ .mxw{display:flex;gap:8px;margin-top:14px}.mxw textarea{flex:1;min-height:52px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:14px;resize:none}.mxw button{border-radius:16px;background:var(--ink);color:var(--bg);font-weight:800;padding:0 18px}
+ .mxo2 li{padding:12px 0;border-top:1px solid var(--line);font-size:15px}.mxo2 li:first-child{border:0}.mxo2 .s{font-weight:800;font-size:13px;margin-right:6px}
+ </style>
+ <div class="mx"><button id="mxo" aria-label="Falar com o Max"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p id="mxe">Toque e fale com o Max</p><p id="mxp">Ex.: “como está o dia?”, “pedidos de hoje”, “comprei 10 polos pretas G”</p></div>
+ <div class="mxs" id="mxs"></div>
+ <div id="mxc" aria-live="polite"></div>
+ <div class="mxw"><textarea id="txt" rows="1" aria-label="Escrever para o Max" placeholder="Ou escreva aqui"></textarea><button id="mxv">Enviar</button></div>
+ <div class="blk"><div class="hd"><h2>Ordens para o Claude</h2><span class="mut sm">feitas na próxima rodada, em até 1 hora</span></div><ul class="mxo2" id="mxord"></ul></div>
+
 </section>
 <section class="v" id="v-fin">
 <style>
@@ -2905,7 +2922,7 @@ const E={K:['Krates','krates'],R:['Ruvo','ruvo'],U:['URGI','urgi']};
 const CH={K:'https://claude.ai/chat/4aed2633-bb05-44bc-8c8c-2dbe2334e4cf',R:'https://claude.ai/chat/13ad30e5-70fc-49a9-8244-ae9c0580b102',U:'https://claude.ai/chat/68514065-ada5-3add-b48d-71f215ef87e8'};
 const LK={K:[['Painel de Vendas','https://claude.ai/artifact/UzRxPkURvWek67yQdoBRwi'],['PDV','https://claude.ai/artifact/Myu379yDYps2e4G6FhjRHQ'],['Plano de crescimento','https://claude.ai/artifact/YJBuDjKxRLPzJ9RyUGQsvz'],['Conversa da Krates',CH.K]],R:[['Painel RUVO','https://claude.ai/artifact/3cuR3Lm8hPhABWRfGuJWWD'],['Site','https://ruvocompany.com.br'],['Conversa da Ruvo',CH.R]],U:[['Central da URGI','https://app.urgi.com.br/central/'],['Site','https://urgi.com.br'],['Estrutura do sistema','https://claude.ai/artifact/CcuwomQBBEeCe3cm58HJPy'],['Conversa da URGI',CH.U]]};
 const IC={geral:'<path d="M3 12 12 4l9 8v8h-6v-6H9v6H3z"/>',krates:'<path d="M8 4 3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>',ruvo:'<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',urgi:'<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',falar:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',agenda:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',fin:'<path d="M3 7h15a3 3 0 0 1 3 3v8H3z"/><path d="M3 7l12-4v4M16 13h2"/>'};
-const VS=[['geral','Visão geral','Geral'],['falar','Falar com o Claude','Falar'],['krates','Krates','Krates'],['ruvo','Ruvo','Ruvo'],['urgi','URGI','URGI'],['fin','Financeiro','Caixa'],['agenda','Agenda','Agenda']];
+const VS=[['geral','Visão geral','Geral'],['falar','Falar com o Max','Falar'],['krates','Krates','Krates'],['ruvo','Ruvo','Ruvo'],['urgi','URGI','URGI'],['fin','Financeiro','Caixa'],['agenda','Agenda','Agenda']];
 const mob=matchMedia('(max-width:800px)');
 const nav=root.querySelector('nav');
 VS.forEach(([k,t,c])=>{const b=document.createElement('button');b.dataset.v=k;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+IC[k]+'</svg><span>'+c+'</span>';nav.append(b)});
@@ -2992,14 +3009,60 @@ root.addEventListener('click',async e=>{const s3=e.target.closest('[data-s]');if
 $('live').onclick=async()=>{const b=$('live');b.disabled=true;b.textContent='Atualizando…';msg('');try{const [j]=await Promise.all([centralApp.vivo(),centralApp.ler()]);if(!j.ok)throw 0;const x=j.r;
  const {urgi,...ru}=x,at=new Date().toISOString(),nt=Object.fromEntries((S.ruvo?.resp||[]).map(a=>[a.e,a.n]));ru.resp=(ru.resp||[]).map(a=>nt[a.e]?{...a,n:nt[a.e]}:a);S.ruvo={...S.ruvo,...ru,at};S.urgi={...S.urgi,...urgi,at};pinta();msg('Ruvo e URGI atualizadas. As vendas da Krates chegam de hora em hora.')}
  catch{msg('Não deu para buscar agora. Você está vendo a última atualização automática.')}b.disabled=false;b.textContent='Atualizar agora'};
-$('cv').innerHTML=[['K','Krates'],['R','Ruvo'],['U','URGI']].map(x=>`<button data-c="${x[0]}">${x[1]}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>`).join('');
-$('cv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('txt').value.trim();if(t)navigator.clipboard?.writeText(t).catch(()=>{});window.open(CH[b.dataset.c],'_blank','noopener')};
+/* ===== Max: voz no app ===== */
+let O={};
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const qN=n=>n===1?'um':n===2?'dois':String(n);
+const VOZ=(()=>{let v=null;const pega=()=>{const vs=speechSynthesis.getVoices();v=vs.find(x=>/pt-BR/i.test(x.lang)&&/Luciana|Felipe|Google/i.test(x.name))||vs.find(x=>/pt-BR/i.test(x.lang))||vs.find(x=>/^pt/i.test(x.lang))||null};try{pega();speechSynthesis.onvoiceschanged=pega}catch{}return()=>v})();
+const mxEst=(c,t,p)=>{$('mxo').className=c||'';$('mxe').textContent=t;if(p!==undefined)$('mxp').textContent=p};
+const falaMax=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/R\$ ?/g,'')+'');u.lang='pt-BR';const v=VOZ();if(v)u.voice=v;u.rate=1.05;u.onend=()=>mxEst('','Toque e fale com o Max','');mxEst('fala','Max falando','Toque para parar');speechSynthesis.speak(u)}catch{mxEst('','Toque e fale com o Max','')}};
+const bolha=(t,eu,acoes)=>{const d=document.createElement('div');d.className='mb'+(eu?' eu':'');d.textContent=t;if(acoes&&acoes.length){const a=document.createElement('div');a.className='ac2';acoes.forEach(([n,f,s])=>{const b=document.createElement('button');b.textContent=n;if(s)b.className='s';b.onclick=()=>f(b);a.appendChild(b)});d.appendChild(a)}$('mxc').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'})};
+const PK=()=>{try{return krPedidos()}catch{return[]}};
+const nomeI=l=>l.qtd+' '+String(l.peca||'').toLowerCase()+(l.cor?' '+String(l.cor).toLowerCase():'')+(l.tam&&l.tam!=='Único'?' '+l.tam:'');
+const pedidosDia=(d,rot)=>{const ps=PK().filter(p=>!p.foi&&p.prazo===d);if(!ps.length)return 'Não tem pedido para '+rot+'.';const f=ps.filter(p=>p.fim).length,ab=ps.filter(p=>!p.fim);let s=(rot==='hoje'?'Hoje são ':'Amanhã são ')+ps.length+' pedidos'+(f?', '+f+' já finalizados':'')+'. ';if(ab.length)s+=(ab.length===1?'Falta um: ':'Faltam '+ab.length+': ')+ab.slice(0,6).map(p=>p.cli.split(' ')[0]+', '+p.ls.map(nomeI).join(' e ')).join('; ')+(ab.length>6?'; e mais '+(ab.length-6):'')+'.';return s};
+const atrasados=()=>PK().filter(p=>!p.foi&&!p.fim&&p.prazo<hojeISO()&&p.prazo!=='9999');
+const faltas=()=>{try{return faltasPorPrazo(groups())}catch{return[]}};
+const compras=()=>{const it=faltas();if(!it.length)return{fala:'Não falta comprar nada agora. O estoque cobre os pedidos.'};const pc=it.reduce((a,x)=>a+x.f,0),by={};it.forEach(x=>{const k=String(x.g.peca).toLowerCase()+' '+String(x.g.cor||'').toLowerCase();by[k]=(by[k]||0)+x.f});const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ return{fala:'Falta comprar '+pc+' peças. '+top.slice(0,5).map(([k,n])=>n+' '+k).join(', ')+(top.length>5?', e mais '+(top.length-5)+' itens':'')+'. Deixei a lista pronta para copiar.',acoes:[['Copiar lista para o fornecedor',b=>{navigator.clipboard?.writeText(textoFornecedor(it)).then(()=>b.textContent='Copiado ✓',()=>b.textContent='Não deu para copiar')}]]}};
+const vendas=()=>{const h=iso(),ds=(S.vendas?.dias||[]).filter(d=>d.d.slice(0,7)===h.slice(0,7)),hj=ds.find(d=>d.d===h),m=ds.reduce((s,d)=>s+tot(d),0);return 'Hoje a Krates vendeu '+R$(hj?tot(hj):0)+(hj?' em '+N(hj.ped)+' pedidos':'')+'. No mês, '+R$(m)+'.'+(S.vendas?.at?' Dados de '+quando(S.vendas.at)+'.':'')};
+const caixa=()=>{const l=F.contas?.l||[];if(!l.length)return 'Ainda não tenho o saldo dos bancos. Falta terminar a ligação do Nubank e do C6.';return 'Nas contas agora: '+R$(l.reduce((s,c)=>s+N(c.saldo),0))+'. '+l.map(c=>c.n+', '+R$(c.saldo)).join('; ')+'.'};
+const dia=()=>{const h=iso(),ps=PK().filter(p=>!p.foi&&p.prazo===h),ab=ps.filter(p=>!p.fim).length,at=atrasados().length,fa=faltas().reduce((a,x)=>a+x.f,0);return vendas()+' Pedidos de hoje: '+ps.length+(ps.length?(ab?', faltam '+ab:', todos prontos'):'')+'.'+(at?' Atenção: '+at+' atrasado'+(at>1?'s':'')+'.':'')+(fa?' Falta comprar '+fa+' peças.':' Compras em dia.')+' Amanhã: '+PK().filter(p=>!p.foi&&p.prazo===mais(1)).length+' pedidos.'};
+const ordemNova=async(t,e)=>{const id='o'+Date.now(),o={t,e:e||'K',st:'nova',em:new Date().toISOString(),por:'Max'};try{await db.doc('ordens/'+id).set(o);O[id]=o;pintaOrdM();return true}catch{return false}};
+const empDe=q=>/ruvo|ajudante|diaria|carga|descarga/.test(q)?'R':/urgi|desentup|dedetiz|chaveiro|guincho|parceiro/.test(q)?'U':'K';
+const entende=async t=>{const q=nz(t);
+ if(/(como (esta|ta)|relatorio|resumo|como foi|o dia|me (da|de) um geral)/.test(q))return{fala:dia()};
+ if(/atrasad/.test(q)){const a=atrasados();return{fala:a.length?a.length+' pedido'+(a.length>1?'s':'')+' atrasado'+(a.length>1?'s':'')+': '+a.slice(0,6).map(p=>p.cli.split(' ')[0]+', '+p.ls.map(nomeI).join(' e ')).join('; ')+'.':'Nenhum pedido atrasado.'}}
+ if(/pedido|despach|produzir|fazer hoje/.test(q)&&!/compr(ei|amos|ando)|chegou|entrada|baixa|saida|tire|tira|lanc/.test(q))return{fala:pedidosDia(/amanha/.test(q)?mais(1):iso(),/amanha/.test(q)?'amanhã':'hoje')};
+ if(/(lista de compra|o que (falta|tenho que|preciso) compr|falta compr|comprar o que|lista do fornecedor)/.test(q))return compras();
+ if(/(vend|fatur)/.test(q)&&!/compr(ei|amos)/.test(q))return{fala:vendas()};
+ if(/(caixa|saldo|dinheiro|banco|conta)/.test(q)&&!/pagar|lanc|compr/.test(q))return{fala:caixa()};
+ if(q.length<4)return{fala:'Não entendi. Pode repetir?'};
+ const ok=await ordemNova(t,empDe(q));
+ return{fala:ok?(/compr(ei|amos|ando)|chegou|entrada|baixa|saida|tire|tira|estoque|lanc/.test(q)?'Anotado. Eu lanço no estoque em até uma hora e aviso aqui embaixo.':'Anotado. Passei a ordem para o Claude, ele faz em até uma hora. O resultado aparece aqui embaixo.'):'Não consegui salvar a ordem agora. Tente de novo.'}};
+let ocupM=false;
+const pergM=async t=>{t=String(t||'').trim();if(!t||ocupM)return;ocupM=true;bolha(t,true);mxEst('pensa','Pensando…','');let r;try{r=await entende(t)}catch{r={fala:'Deu um erro aqui. Tente de novo.'}}ocupM=false;bolha(r.fala,false,r.acoes);falaMax(r.fala)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,ouvM=false,txM='';
+const teclado=()=>{$('txt').focus();mxEst('','Toque no microfone do teclado','Fale e toque em Enviar')};
+const ouvir=()=>{if(!SR)return teclado();try{rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;txM='';
+ rec.onresult=e=>{let f='',p='';for(const r of e.results)(r.isFinal?(f+=r[0].transcript):(p+=r[0].transcript));txM=(f||p).trim();$('mxp').textContent=txM};
+ rec.onerror=e=>{ouvM=false;if(e.error==='not-allowed'||e.error==='service-not-allowed')return teclado();mxEst('','Toque e fale com o Max',e.error==='no-speech'?'Não ouvi nada. Toque e fale de novo.':'')};
+ rec.onend=()=>{const t=txM;ouvM=false;if(t)pergM(t);else if($('mxo').className==='ouve')mxEst('','Toque e fale com o Max','')};
+ ouvM=true;mxEst('ouve','Ouvindo…','Pode falar');rec.start()}catch{ouvM=false;teclado()}};
+$('mxo').onclick=()=>{try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}if($('mxo').className==='fala'){speechSynthesis.cancel();mxEst('','Toque e fale com o Max','');return}if(ouvM){rec?.stop();return}if(ocupM)return;ouvir()};
+$('mxs').innerHTML=['Como está o dia?','Pedidos de hoje','Pedidos de amanhã','Lista de compra','Quanto vendi hoje?','Atrasados'].map(s=>`<button>${s}</button>`).join('');
+$('mxs').onclick=e=>{const b=e.target.closest('button');if(b){try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}pergM(b.textContent)}};
+$('mxv').onclick=()=>{const t=$('txt');pergM(t.value);t.value='';t.blur()};$('txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('mxv').click()}};
+const STM={nova:'na fila',fazendo:'fazendo',feita:'feita ✓',precisa:'precisa de você',falhou:'não deu'};
+const pintaOrdM=()=>{const l=Object.entries(O).sort((a,b)=>String(b[1].em).localeCompare(a[1].em)).slice(0,20);$('mxord').innerHTML=l.map(([id,o])=>`<li><span class="s">${STM[o.st]||X(o.st)}</span><span class="mut sm">${X(quando(o.em))}</span><p>${X(o.t)}</p>${o.res?`<p class="mut">${X(o.res)}</p>`:''}</li>`).join('')||'<li class="mut">Nenhuma ordem ainda. Fale, por exemplo: “comprei 10 polos pretas G, dá entrada no estoque”.</li>'};pintaOrdM();
+if(/#max/.test(location.hash)){setTimeout(()=>{ir('falar');mxEst('','Toque e fale com o Max','Toque na bola para falar')},400)}
+
 (async()=>{const t=setTimeout(()=>{if(!Object.keys(S).length)$('msg').textContent='Está demorando para carregar. Feche e abra de novo.'},12000);
  db=window.claude?.use?await claude.use('db'):null;if(!db){clearTimeout(t);$('msg').textContent='Abra pelo Claude, com a sua conta, para ver os dados.';return}
  const er=()=>{$('msg').textContent='Não consegui carregar os dados.'};
  db.collection('central').onSnapshot(q=>{clearTimeout(t);q.docs.forEach(d=>S[d.id]=d.data());pinta()},er);
  db.collection('pend').onSnapshot(q=>{P={};q.docs.forEach(d=>P[d.id]=d.data());pinta()},er);
- db.collection('fin').onSnapshot(q=>{F={};q.docs.forEach(d=>F[d.id]=d.data());pintaDinheiro()},er)})();
+ db.collection('fin').onSnapshot(q=>{F={};q.docs.forEach(d=>F[d.id]=d.data());pintaDinheiro()},er);
+ db.collection('ordens').onSnapshot(q=>{O={};q.docs.forEach(d=>O[d.id]=d.data());pintaOrdM()},er)})();
 
 window.centralPinta=()=>{if(aba==='krates'&&sub!=='mes'&&KV.includes(view)&&view!==sub){sub=view;mostra()}if(Object.keys(S).length)pinta();else{pintaSeg();quandoT()}};
 window.centralFala=t=>{ir('falar');$('txt').value=t;$('txt').focus()};
