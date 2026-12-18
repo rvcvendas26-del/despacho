@@ -2539,7 +2539,7 @@ function renderHoje(L){
 }
 /* ===== Pedidos do dia, ficha e ordem de serviço (17/12/2026) ===== */
 let FD='hoje', DIA_M={}, DIA_OK=false, FIC_OK=false, FK=null, BP='', diaT=null;
-const IC3={chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',os:'<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>',play:'<path d="M7 4l13 8-13 8z"/>',ok:'<path d="M5 12.500l5 5L19.500 7"/>',cam:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',volta:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',cp:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>'}, ic3=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC3[n]+'</svg>';
+const IC3={chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',os:'<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>',play:'<path d="M7 4l13 8-13 8z"/>',ok:'<path d="M5 12.500l5 5L19.500 7"/>',cam:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',volta:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',cp:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',olho:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'}, ic3=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC3[n]+'</svg>';
 const PLN=p=>({ML:'Mercado Livre'})[p]||p||'Sem plataforma';
 const somaDia=(s,n)=>{ const d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const dm3=s=>s.slice(8,10)+'/'+s.slice(5,7), sem3=s=>new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});
@@ -2563,6 +2563,14 @@ const troca3=l=>l.tamCli&&l.tam&&l.tamCli!==l.tam;
 const fimHoje=st=>(st.fimEm||(st.prodEm?new Date(st.prodEm-3*3600e3).toISOString().slice(0,10):'2026-12-17'))>=hojeISO();
 const item3=l=>pecaNome(l.peca)+' '+cor3(l.cor)+(l.tam&&l.tam!=='Único'?', '+l.tam:'');
 function quando3(p){ const h=hojeISO(); if(p.foi) return 'Enviado'; if(p.prazo==='9999') return 'Sem prazo de despacho'; if(p.prazo<h) return 'Pedido atrasado, era para '+(p.prazo===somaDia(h,-1)?'ontem':dm3(p.prazo)); if(p.prazo===h) return 'Despachar hoje'; if(p.prazo===somaDia(h,1)) return 'Despachar amanhã'; return 'Despachar '+sem3(p.prazo)+', '+dm3(p.prazo); }
+
+/* página do anúncio como o cliente vê */
+function anuncio3(l){ const L=window.LINKS||{}, n=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(), t=n(l.titulo||l.anuncio), p=String(l.plat||''), sku=String(l.sku||'');
+  const ach=m=>{ if(!m||!t) return null; if(m[t]) return m[t]; let b=null,bl=0; for(const k in m){ if((t.startsWith(k)||k.startsWith(t))&&k.length>bl){ b=m[k]; bl=k.length; } } return bl>=25?b:null; };
+  if(/^ML$|mercado/i.test(p)){ const id=(L.ml||{})[sku]||ach(L.mlf); return id?'https://produto.mercadolivre.com.br/MLB-'+id:'https://lista.mercadolivre.com.br/'+encodeURIComponent(String(l.titulo||l.anuncio||'').slice(0,60)); }
+  if(/shopee/i.test(p)){ const id=(L.sh||{})[sku]||ach(L.sht); return id?'https://shopee.com.br/product/'+(L.shop||'1835957617')+'/'+id:'https://shopee.com.br/search?keyword='+encodeURIComponent(String(l.titulo||l.anuncio||'').slice(0,60)); }
+  if(/tiktok/i.test(p)){ const id=ach(L.tt); return id?'https://shop.tiktok.com/view/product/'+id+'?region=BR&locale=pt-BR':null; }
+  return null; }
 function renderPedidos(L){ if(PED_SO&&pedidosDe(LINHAS)[PED_SO]){ renderPedidosAntigo(L); const b=document.createElement('button'); b.className='volta3'; b.textContent='‹ Voltar aos pedidos'; b.onclick=()=>{ PED_SO=null; render(); }; if(L.firstChild) L.firstChild.replaceWith(b); else L.appendChild(b); return; }
   PED_SO=null; $('note').textContent=''; const h=hojeISO(), am=somaDia(h,1), T=krPedidos(), F={hoje:['Hoje',p=>p.foi||p.prazo<=h||(p.fim&&p.st.fimEm===h&&p.prazo!=='9999'&&p.prazo<=h)],am:['Amanhã',p=>!p.foi&&p.prazo===am],prox:['Próximos',p=>!p.foi&&p.prazo>am],todos:['Todos',()=>true]};
   const H=T.filter(F.hoje[1]), ok=H.filter(p=>p.fim).length, at=H.filter(p=>p.atr).length, pd=H.filter(p=>p.prod).length, c=213.6, pr=H.length?ok/H.length:1;
@@ -2586,7 +2594,7 @@ function renderPedidos(L){ if(PED_SO&&pedidosDe(LINHAS)[PED_SO]){ renderPedidosA
       G.forEach(([cl,t])=>{ const s=document.createElement('span'); s.className='tg3 '+cl; s.textContent=t; d.querySelector('.g').appendChild(s); });
       { const row=document.createElement('div'); row.className='bt3', lk=p.foi?null:linkPlat(p.k,p.ls[0]), u=up3(p);
         const mk=(cl,href,ic,t,cp)=>{ const c=document.createElement('a'); c.className=cl; c.href=href; c.target='_blank'; c.rel='noopener'; c.innerHTML=ic3(ic)+'<span></span>'; c.lastChild.textContent=t; if(cp) c.onclick=()=>{ try{ navigator.clipboard&&navigator.clipboard.writeText(cp); }catch(e){} }; row.appendChild(c); };
-        if(lk&&lk.u) mk('ch3',lk.u,'chat','Abrir chat',String(p.k)); if(u&&!p.foi) mk('ch3 up3','https://app.upseller.com/pt/order/all-orders?orderNumber='+encodeURIComponent(u),'os','UpSeller',null);
+        if(lk&&lk.u) mk('ch3',lk.u,'chat','Abrir chat',String(p.k)); { const an=anuncio3(p.ls[0]); if(an) mk('ch3 up3 an3',an,'olho','Ver anúncio',null); } if(u&&!p.foi) mk('ch3 up3','https://app.upseller.com/pt/order/all-orders?orderNumber='+encodeURIComponent(u),'os','UpSeller',null);
         if(!p.foi){ const c=document.createElement('button'); c.type='button'; c.className='ch3 up3 sr3'; c.innerHTML='<span></span>'; c.lastChild.textContent=p.sr?'Cliente respondeu':'Sem resposta'; c.setAttribute('aria-pressed',p.sr); c.setAttribute('aria-label',(p.sr?'Tirar o cinza de ':'Marcar sem resposta do cliente: ')+p.cli); c.onclick=e=>{ e.stopPropagation(); const k=p.k, v=!p.sr; muda3(k,o=>{ if(v) o.st.sr=Date.now(); else delete o.st.sr; }); render(); avisar(v?p.cli.split(' ')[0]+': aguardando cliente':p.cli.split(' ')[0]+': voltou ao normal',()=>{ muda3(k,o=>{ if(v) delete o.st.sr; else o.st.sr=Date.now(); }); render(); }); }; row.appendChild(c); }
         if(!p.foi){ const c=document.createElement('button'); c.type='button'; c.className='ch3 up3 cp3'; c.innerHTML=ic3('cp')+'<span>Copiar</span>'; c.setAttribute('aria-label','Copiar itens de '+p.cli+' para o fornecedor'); c.onclick=e=>{ e.stopPropagation(); const it=p.ls.map(l=>({g:{peca:pecaNome(l.peca),cor:l.cor,tam:l.tam||'Único',l:l},l:l,f:+l.qtd||1})); const sp=c.lastChild, fb={get textContent(){return sp.textContent},set textContent(v){sp.textContent=/^✅/.test(v)?'Copiado ✓':v},classList:{contains:()=>true}}; copiarTexto(textoFornecedor(it),fb); }; row.appendChild(c); }
         if(row.children.length) d.appendChild(row); }
@@ -2662,6 +2670,7 @@ setTipo('contagem');
     db=await claude.use('db');
     if(!db){ clearTimeout(timer); $('sub').textContent='Abra logado no Claude para ver a lista.'; return; }
     let vOk=false;
+    db.doc('central/links').onSnapshot(s=>{ const d=dat(s); if(d){ window.LINKS=d; if(view==='ped') render(); } });
     db.doc('pedido/manuais').onSnapshot(s=>{ const d=dat(s); LM=((d&&d.linhas)||[]).map(l=>l); LINHAS=prepL(LA.concat(LM)); listas(); render(); });
     db.doc('pedido/atual').onSnapshot(s=>{ clearTimeout(timer); const d=dat(s); setTimeout(aprenderFotos,0); LA=((d&&d.linhas)||[]).map(arrumaLinha); LINHAS=prepL(LA.concat(LM)); ATU=(d&&d.atualizado)||''; listas(); render(); if(vOk) registrarVendas(); PED_OK=true; scansDoHash(); pedDoHash(); }, e=>{clearTimeout(timer); $('sub').textContent='Erro ao carregar.';});
     db.doc('produtos/miniaturas').onSnapshot(s=>{ const d=dat(s); window.FOTOS_M=(d&&d.m)||{}; window.FOTOS_B=Object.assign({},window.FOTOS_M,window.FOTOS_M2||{},window.FOTOS_FIX||{}); FOTOS_OK=true; aprenderFotos(); if(view==='ped') render(); });
