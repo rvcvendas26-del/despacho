@@ -3018,7 +3018,7 @@ const mxEst=(c,t,p)=>{$('mxo').className=c||'';$('mxe').textContent=t;if(p!==und
 const falaMax=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/R\$ ?/g,'')+'');u.lang='pt-BR';const v=VOZ();if(v)u.voice=v;u.rate=1.05;u.onend=()=>mxEst('','Toque e fale com o Max','');mxEst('fala','Max falando','Toque para parar');speechSynthesis.speak(u)}catch{mxEst('','Toque e fale com o Max','')}};
 const bolha=(t,eu,acoes)=>{const d=document.createElement('div');d.className='mb'+(eu?' eu':'');d.textContent=t;if(acoes&&acoes.length){const a=document.createElement('div');a.className='ac2';acoes.forEach(([n,f,s])=>{const b=document.createElement('button');b.textContent=n;if(s)b.className='s';b.onclick=()=>f(b);a.appendChild(b)});d.appendChild(a)}$('mxc').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'})};
 const PK=()=>{try{return krPedidos()}catch{return[]}};
-const nomeI=l=>l.qtd+' '+String(l.peca||'').toLowerCase()+(l.cor?' '+String(l.cor).toLowerCase():'')+(l.tam&&l.tam!=='Único'?' '+l.tam:'');
+const nomeI=l=>l.qtd+' '+String(l.peca||'').toLowerCase()+(l.cor?' '+String(l.cor).toLowerCase():'')+(l.tam&&!/^(único|unico|un|u)$/i.test(l.tam)?' '+l.tam:'');
 const pedidosDia=(d,rot)=>{const ps=PK().filter(p=>!p.foi&&p.prazo===d);if(!ps.length)return 'Não tem pedido para '+rot+'.';const f=ps.filter(p=>p.fim).length,ab=ps.filter(p=>!p.fim);let s=(rot==='hoje'?'Hoje são ':'Amanhã são ')+ps.length+' pedidos'+(f?', '+f+' já finalizados':'')+'. ';if(ab.length)s+=(ab.length===1?'Falta um: ':'Faltam '+ab.length+': ')+ab.slice(0,6).map(p=>p.cli.split(' ')[0]+', '+p.ls.map(nomeI).join(' e ')).join('; ')+(ab.length>6?'; e mais '+(ab.length-6):'')+'.';return s};
 const atrasados=()=>PK().filter(p=>!p.foi&&!p.fim&&p.prazo<hojeISO()&&p.prazo!=='9999');
 const faltas=()=>{try{return faltasPorPrazo(groups())}catch{return[]}};
@@ -3055,6 +3055,11 @@ $('mxv').onclick=()=>{const t=$('txt');pergM(t.value);t.value='';t.blur()};$('tx
 const STM={nova:'na fila',fazendo:'fazendo',feita:'feita ✓',precisa:'precisa de você',falhou:'não deu'};
 const pintaOrdM=()=>{const l=Object.entries(O).sort((a,b)=>String(b[1].em).localeCompare(a[1].em)).slice(0,20);$('mxord').innerHTML=l.map(([id,o])=>`<li><span class="s">${STM[o.st]||X(o.st)}</span><span class="mut sm">${X(quando(o.em))}</span><p>${X(o.t)}</p>${o.res?`<p class="mut">${X(o.res)}</p>`:''}</li>`).join('')||'<li class="mut">Nenhuma ordem ainda. Fale, por exemplo: “comprei 10 polos pretas G, dá entrada no estoque”.</li>'};pintaOrdM();
 if(/#max/.test(location.hash)){setTimeout(()=>{ir('falar');mxEst('','Toque e fale com o Max','Toque na bola para falar')},400)}
+/* guarda o que o Max sabe, para a Siri responder igual ao app */
+let mxUlt='';const salvaMax=()=>{try{if(!db||!PK().length)return;const h=iso(),hs=PK().filter(p=>!p.foi&&p.prazo===h),a=atrasados(),it=faltas(),by={};it.forEach(x=>{const k=String(x.g.peca).toLowerCase()+' '+String(x.g.cor||'').toLowerCase();by[k]=(by[k]||0)+x.f});
+ const o={d:h,hoje:pedidosDia(h,'hoje'),amanha:pedidosDia(mais(1),'amanhã'),nAmanha:PK().filter(p=>!p.foi&&p.prazo===mais(1)).length,nHoje:hs.length,abHoje:hs.filter(p=>!p.fim).length,nAtr:a.length,atr:a.length?a.length+' pedido'+(a.length>1?'s':'')+' atrasado'+(a.length>1?'s':'')+': '+a.slice(0,6).map(p=>p.cli.split(' ')[0]+', '+p.ls.map(nomeI).join(' e ')).join('; ')+'.':'Nenhum pedido atrasado.',falta:it.reduce((s,x)=>s+x.f,0),top:Object.entries(by).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([k,n])=>n+' '+k)};
+ const j=JSON.stringify(o);if(j===mxUlt)return;mxUlt=j;db.doc('central/max').set({...o,at:new Date().toISOString()}).catch(()=>{})}catch{}};
+setTimeout(salvaMax,9000);setInterval(salvaMax,120000);
 
 (async()=>{const t=setTimeout(()=>{if(!Object.keys(S).length)$('msg').textContent='Está demorando para carregar. Feche e abra de novo.'},12000);
  db=window.claude?.use?await claude.use('db'):null;if(!db){clearTimeout(t);$('msg').textContent='Abra pelo Claude, com a sua conta, para ver os dados.';return}
