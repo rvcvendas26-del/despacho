@@ -2547,7 +2547,7 @@ function krPedidos(){ const ps=pedidosDe(LINHAS), h=hojeISO(), SL=LINHAS.length?
   const mk=(k,ls,foi)=>{ const st=(FICHAS[k]||{}).st||{}, fe=(FICHAS[k]||{}).feito||{}, tot=ls.reduce((s,l)=>s+l.qtd,0), nf=ls.reduce((s,l)=>s+Math.min(l.qtd,fe[l.id]||0),0), prazo=ls.map(l=>l.prazo||'9999').sort()[0], fim=!!(foi||st.emb||st.prod||(tot&&nf>=tot));
     return {k,ls,tot,nf,foi,fim,prazo,st,cli:ls[0].cliente||(FICHAS[k]||{}).nome||'Cliente não informado',plat:ls[0].plat,sr:!foi&&!!st.sr,late:!foi&&prazo<h,atr:!foi&&!st.sr&&prazo<h&&!(fim&&fimHoje(st)),prod:!fim&&!!(st.emprod||nf),logo:!fim&&precisaArte(ls)&&st.logo!=='ok',falta:fim?0:ls.reduce((s,l)=>s+((SL[l.id]&&!SL[l.id].comp&&SL[l.id].falta)||0),0)}; };
   const a=Object.keys(ps).map(k=>mk(k,ps[k],false));
-  Object.keys(DIA_M).forEach(k=>{ const x=DIA_M[k]; if(x&&x.d===h&&Array.isArray(x.ls)&&x.ls.length&&!ps[k]&&!CANC[k]&&LINHAS.length) a.push(mk(k,x.ls,true)); });
+  /* 18/12: pedido enviado (baixa na agência) some do painel, não fica riscado */
   return a.sort((x,y)=>x.prazo.localeCompare(y.prazo)||String(x.ls[0].data||'').localeCompare(String(y.ls[0].data||''))||x.k.localeCompare(y.k)); }
 /* guarda os pedidos de hoje: quem já foi enviado continua riscado na lista até o fim do dia */
 function guardaDia(){ if(!db||!DIA_OK||!LINHAS.length) return; const h=hojeISO(), ps=pedidosDe(LINHAS), novo={};
