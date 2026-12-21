@@ -654,6 +654,8 @@ let CANC={};
 /* modelo certo pelo título e SKU: trucker e dad hat são peças diferentes; tapete não é camiseta */
 function arrumaLinha(l){ const a=String(l.titulo||l.anuncio||'')+' '+String(l.sku||'');
   if(/tapete|^TAP-/i.test(a)) return Object.assign({},l,{peca:'Tapete',tam:'Único',logo:[]});
+  /* 21/12: toalha de rosto/banho vinha como "Toalhinha academia" (anúncio "Toalha Rosto Academia"); o SKU manda */
+  if(/toalh/i.test(l.peca||'')||/^TOA-/i.test(l.sku||'')){ const k=String(l.sku||''); if(/TOA-5080/i.test(k)||(!/TOA-3045/i.test(k)&&/50x80/i.test(a))) return Object.assign({},l,{peca:'Toalha de rosto 50x80'}); if(/TOA-70140/i.test(k)||(!/TOA-3045/i.test(k)&&/70x140/i.test(a))) return Object.assign({},l,{peca:'Toalha de banho 70x140'}); }
   if(/(^|[^a-z])bon[eé]s?([^a-z]|$)/i.test(a)||/bon[eé]/i.test(l.peca||'')) return Object.assign({},l,{peca:/trucker/i.test(a)?'Boné trucker':/dad ?hat|DAD-/i.test(a)?'Boné dad hat':'Boné',logo:[],tam:l.tam||'Único'});
   return l; }
 const prepL=a=>a.filter(l=>!(l&&CANC[String(l.pedido)])).map(l=>(l&&l.tamCli===undefined)?Object.assign({},l,{tamCli:l.tam,tam:tamCompra(l.peca,l.tam)}):l).reduce((out,l)=>{ let tc=null; try{ tc=l&&((FICHAS[l.pedido]||{}).cor||{})[l.id]; }catch(e){}
@@ -1610,7 +1612,7 @@ function picLinha(l){ if(!l) return ''; const hx=corHex(l.cor)||'#d1d5db', dk=es
   return mockSVG(tipoPeca(l.peca),hx,false,[]); }
 /* resumo do que vai dentro do pacote: quantidade, item, cor, tamanho e personalização (pelo anúncio) */
 function itensResumo(k,ls){ return ls.slice().sort(ORDC).map(l=>{ const a=String(l.anuncio||''), cor=corBonita(l.cor||'')||'', q=l.qtd+'× ';
-  if(/toalh/i.test(l.peca||'')){ const nome=/academia/i.test(l.peca+' '+a)?'Toalhinha academia 30x45':'Toalha lavabo Döhler 30x45';
+  if(/toalh/i.test(l.peca||'')){ const nome=/rosto|50x80|banho|70x140/i.test(l.peca)?pecaNome(l.peca):/academia/i.test(l.peca+' '+a)?'Toalhinha academia 30x45':'Toalha lavabo Döhler 30x45';
     const pers=/inicia/i.test(a)?'bordado INICIAIS':/nome/i.test(a)?'bordado NOME':'bordado'; return q+nome+' · '+cor+' · '+pers; }
   if(/bon[eé]/i.test(l.peca||'')) return q+'Boné'+(/anth/i.test(a)?' Anth Co':'')+' · '+cor;
   const pos=logosDe(k,ls), tec=/bordad/i.test(a)?'BORDADA':/estamp|dtf|silk/i.test(a)?'ESTAMPADA':'';
@@ -1618,8 +1620,8 @@ function itensResumo(k,ls){ return ls.slice().sort(ORDC).map(l=>{ const a=String
   return q+pecaNome(l.peca)+' · '+cor+(l.tam&&l.tam!=='Único'?' · tam '+l.tam:'')+' · '+pers; }); }
 /* itens em blocos para o leitor: [qtd, peça, cor, cor em hex, tamanho, personalização] */
 function itensDados(k,ls){ return ls.slice().sort(ORDC).map(l=>{ const a=String(l.anuncio||''), cor=corBonita(l.cor||'')||'', hx=corHex(l.cor)||'#d1d5db';
-  if(/toalh/i.test(l.peca||'')){ const nome=/academia/i.test(l.peca+' '+a)?'Toalhinha academia':'Toalha lavabo Döhler';
-    return [l.qtd,nome,cor,hx,'30x45',/inicia/i.test(a)?'Bordado INICIAIS':/nome/i.test(a)?'Bordado NOME':'Bordado']; }
+  if(/toalh/i.test(l.peca||'')){ const gr=/rosto|50x80|banho|70x140/i.test(l.peca), nome=gr?pecaNome(l.peca).replace(/ \d+x\d+$/,''):/academia/i.test(l.peca+' '+a)?'Toalhinha academia':'Toalha lavabo Döhler';
+    return [l.qtd,nome,cor,hx,gr?(/banho|70x140/i.test(l.peca)?'70x140':'50x80'):'30x45',/inicia/i.test(a)?'Bordado INICIAIS':/nome/i.test(a)?'Bordado NOME':'Bordado']; }
   if(/bon[eé]/i.test(l.peca||'')) return [l.qtd,'Boné'+(/anth/i.test(a)?' Anth Co':''),cor,hx,'Único',''];
   const pos=logosDe(k,ls), tec=/bordad/i.test(a)?'Bordada':/estamp|dtf|silk/i.test(a)?'Estampada':'';
   const pers=!pos.length||/\blisa\b/i.test(a)?'Lisa (sem logo)':'Logo '+(tec?tec.toLowerCase()+' ':'')+'· '+pos.join(' + ');
@@ -3154,5 +3156,5 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const a=
  else if(e.key==='/'){const s=R.querySelector('section.v.on input[type=search],section.v.on input');if(s){s.focus();e.preventDefault()}}});
 })();
 </script>
-<script id="autoup">(function(){var V="1797879740";function ck(){fetch("versao.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(t&&t!==V){location.reload()}}).catch(function(){})}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ck()});setInterval(ck,60000);setTimeout(ck,3000)})();</script></body>
+<script id="autoup">(function(){var V="1797881356";function ck(){fetch("versao.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(t&&t!==V){location.reload()}}).catch(function(){})}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ck()});setInterval(ck,60000);setTimeout(ck,3000)})();</script></body>
 </html>
