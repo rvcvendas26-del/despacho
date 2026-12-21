@@ -634,16 +634,18 @@ const TAMS=['P','M','G','GG','XG','G1','G2','G3','PP','EG','2','4','6','8','10',
 /* POLÍTICA DO MARCOS (01/12/2026): as peças dos fornecedores são pequenas, então SEMPRE compramos UM TAMANHO ACIMA do que o cliente pediu
    (cliente M → compra G). O pedido no sistema/marketplace continua com o tamanho do cliente; só a compra e o estoque usam o tamanho de compra. */
 const SEQ_ADU=['PP','P','M','G','GG','XG','G1','G2','G3'], SEQ_INF=['2','4','6','8','10','12','14','16'];
-/* 04/12/2026 (regra do Marcos): Baby look, Camiseta e Infantil = sempre 1 tamanho/número acima.
+/* 04/12/2026 (regra do Marcos), atualizada em 21/12/2026: Infantil = sempre 1 número acima; Baby look, Camiseta e Polo = só P→M e M→G.
    Polo (masculina) = só P→M e M→G; G, GG e maiores ficam iguais. Demais peças = tamanho do cliente.
    09/12/2026: manga longa = SEMPRE o tamanho real do cliente (vendeu M, compra M). */
 function tamCompra(peca,tam){ const t=String(tam||'').trim().toUpperCase(); const pc=String(peca||'');
   if(!t||t==='ÚNICO'||t==='UNICO') return tam;
   const u=t==='EG'?'XG':t; const i=SEQ_ADU.indexOf(u);
-  if(/baby/i.test(pc)) return i>=0 ? SEQ_ADU[Math.min(i+1,SEQ_ADU.length-1)] : tam;
-  if(/polo/i.test(pc)) return u==='PP'?'P':u==='P'?'M':u==='M'?'G':tam;
+  /* 21/12/2026 (regra do Marcos): camisetas, polos e baby look = P→M e M→G; G, GG e maiores ficam iguais (já são tamanhos grandes). */
+  const sobe=()=>u==='PP'?'P':u==='P'?'M':u==='M'?'G':tam;
+  if(/baby/i.test(pc)) return sobe();
+  if(/polo/i.test(pc)) return sobe();
   if(/infantil/i.test(pc)){ const n=SEQ_INF.indexOf(t); if(n>=0) return SEQ_INF[Math.min(n+1,SEQ_INF.length-1)]; return i>=0 ? SEQ_ADU[Math.min(i+1,SEQ_ADU.length-1)] : tam; }
-  if(/camiseta/i.test(pc) && !/oversized|manga longa/i.test(pc)) return i>=0 ? SEQ_ADU[Math.min(i+1,SEQ_ADU.length-1)] : tam;
+  if(/camiseta/i.test(pc) && !/oversized|manga longa/i.test(pc)) return sobe();
   return tam; }
 /* 04/12/2026: o tamanho de compra vale em TODO o sistema (pedidos, compras, estoque, folhas). A linha guarda o tamanho do cliente em tamCli. */
 let CANC={};
@@ -1460,11 +1462,15 @@ function salvarMovs(novo){
 /* registra as vendas pendentes (cada linha uma vez) para abater do estoque */
 function registrarVendas(){
   if(!db || !LINHAS.length) return; let mud=false; const agora=Date.now();
-  LA.concat(LM).forEach(l=>{ if(!VENDAS[l.id]){ VENDAS[l.id]={sku:skuOf(l.peca,l.cor,l.tamCli===undefined?tamCompra(l.peca,l.tam):l.tam),qtd:l.qtd,f:agora,d:l.data||''}; mud=true; } else if(l.data&&!VENDAS[l.id].d){ VENDAS[l.id]=Object.assign({},VENDAS[l.id],{d:l.data}); mud=true; } });
+  const fix={};
+  LA.concat(LM).forEach(l=>{ const sk=skuOf(l.peca,l.cor,l.tamCli===undefined?tamCompra(l.peca,l.tam):l.tam); if(!VENDAS[l.id]){ VENDAS[l.id]={sku:sk,qtd:l.qtd,f:agora,d:l.data||''}; mud=true; } else { if(l.data&&!VENDAS[l.id].d){ VENDAS[l.id]=Object.assign({},VENDAS[l.id],{d:l.data}); mud=true; }
+    /* 21/12/2026: pedido em aberto registrado com o tamanho de compra antigo (ex.: baby look G→GG) passa para o tamanho certo da regra nova */
+    const tc=String(l.tamCli||'').toUpperCase(), ix=SEQ_ADU.indexOf(tc==='EG'?'XG':tc), velho=ix>=0?SEQ_ADU[Math.min(ix+1,SEQ_ADU.length-1)]:'';
+    if(VENDAS[l.id].sku!==sk && velho && /baby|camiseta/i.test(l.peca||'') && VENDAS[l.id].sku===skuOf(l.peca,l.cor,velho)){ VENDAS[l.id]=Object.assign({},VENDAS[l.id],{sku:sk}); fix[l.id]=VENDAS[l.id]; mud=true; } } });
   /* relê antes de gravar e só acrescenta: não apaga o que a rotina automática gravou ao mesmo tempo */
   if(mud) saving=saving.then(async()=>{ try{
     let cur={}; try{ const g=await db.doc('estoque/vendas').get(); const d=g&&g.data?(typeof g.data==='function'?g.data():g.data):null; cur=(d&&d.m)||{}; }catch(e){}
-    const m=Object.assign({},VENDAS,cur); Object.keys(VENDAS).forEach(k=>{ if(VENDAS[k]&&VENDAS[k].d&&m[k]&&!m[k].d) m[k]=Object.assign({},m[k],{d:VENDAS[k].d}); }); await db.doc('estoque/vendas').set({m}); }catch(e){} });
+    const m=Object.assign({},VENDAS,cur); Object.keys(VENDAS).forEach(k=>{ if(VENDAS[k]&&VENDAS[k].d&&m[k]&&!m[k].d) m[k]=Object.assign({},m[k],{d:VENDAS[k].d}); }); Object.keys(fix).forEach(k=>{ if(m[k]) m[k]=Object.assign({},m[k],{sku:fix[k].sku}); }); await db.doc('estoque/vendas').set({m}); }catch(e){} });
 }
 /* ===== FOLHAS DE PRODUÇÃO: 1 folha A4 por item, com mockup na cor da peça e onde vai a logo ===== */
 let IMPR={}, lockI=0;
@@ -3116,5 +3122,5 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const a=
  else if(e.key==='/'){const s=R.querySelector('section.v.on input[type=search],section.v.on input');if(s){s.focus();e.preventDefault()}}});
 })();
 </script>
-<script id="autoup">(function(){var V="1797686125";function ck(){fetch("versao.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(t&&t!==V){location.reload()}}).catch(function(){})}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ck()});setInterval(ck,60000);setTimeout(ck,3000)})();</script></body>
+<script id="autoup">(function(){var V="1797849672";function ck(){fetch("versao.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(t&&t!==V){location.reload()}}).catch(function(){})}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ck()});setInterval(ck,60000);setTimeout(ck,3000)})();</script></body>
 </html>
