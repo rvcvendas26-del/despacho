@@ -1943,7 +1943,7 @@ function rotuloPrazo(k){ if(k==='hoje') return ['🔥 Despacha HOJE (ou atrasado
   return ['🗓 Despacha '+fmtDia(k)+' · em '+d+' dias · dá para juntar','#0ea5e9']; }
 
 function comprasHoje(){ const h=hojeISO(), dia=t=>{ const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-  return MOVS.filter(m=>m.tipo==='entrada'&&m.compra&&dia(m.t)===h).map(m=>{ const lt=m.lote||m.t; const sai=MOVS.filter(x=>x.tipo==='saida'&&(x.lote?x.lote===lt:(x.t===m.t+1&&x.sku===m.sku)));
+  return MOVS.filter(m=>m.tipo==='entrada'&&m.compra&&!m.auto&&dia(m.t)===h).map(m=>{ const lt=m.lote||m.t; const sai=MOVS.filter(x=>x.tipo==='saida'&&(x.lote?x.lote===lt:(x.t===m.t+1&&x.sku===m.sku)));
     const ls=sai.map(x=>LINHAS.find(l=>l.id===x.ref)).filter(Boolean); return {m, sai, ls, ids:[m.id].concat(sai.map(x=>x.id)), k:ls.length?chaveDia(ls.slice().sort((a,b)=>String(a.prazo||'9999').localeCompare(String(b.prazo||'9999')))[0]):'hoje'}; }); }
 function rowComprado(c){ const r=document.createElement('div'); r.className='ci feito';
   r.innerHTML='<div class="ci-top"><div class="ci-ph"><i class="ci-ok">✓</i></div><div class="ci-tx"><div class="t"></div><div class="d"></div></div><div class="ci-q"><b class="qty"></b><span class="tm"></span></div></div><div class="ci-acts"><button class="ci-undo">↩ Desmarcar (não comprei)</button></div>';
@@ -1954,7 +1954,8 @@ function rowComprado(c){ const r=document.createElement('div'); r.className='ci 
   return r; }
 function renderComprarPrazo(gs,L){
   const it=faltasPorPrazo(gs), bk={}; it.forEach(x=>{ (bk[x.k]=bk[x.k]||[]).push(x); });
-  const CH=comprasHoje(), bkC={}; CH.forEach(c=>{ (bkC[c.k]=bkC[c.k]||[]).push(c); bk[c.k]=bk[c.k]||[]; });
+  /* 21/12/2026: os comprados de hoje ficam numa seção própria no fim (cinza até virar o dia) */
+  const bkC={};
   const ks=Object.keys(bk).sort((a,b)=>a==='hoje'?-1:b==='hoje'?1:a==='sem'?1:b==='sem'?-1:a.localeCompare(b));
   if(!ks.length) return false;
   const res=document.createElement('div'); res.className='grp'; res.style.setProperty('--c','#7c3aed');
@@ -2382,7 +2383,7 @@ function barraCopiar(gs,L){ const it=faltasPorPrazo(gs); if(!it.length) return; 
   L.appendChild(w); }
 function renderComprar(gs,L){
   { const av=document.createElement('div'); av.style.cssText='margin:0 0 12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#2563eb 16%,transparent);font-size:14px;font-weight:700;line-height:1.45';
-    av.style.fontSize='12.5px'; av.style.fontWeight='600'; av.textContent='📏 Já no tamanho de compra: baby look, camiseta e infantil 1 acima; polo só P→M e M→G; manga longa, oversized e o resto no tamanho do cliente.'; 
+    av.style.fontSize='12.5px'; av.style.fontWeight='600'; av.textContent='📏 Já no tamanho de compra: camiseta, polo e baby look P→M e M→G (G e GG iguais); infantil 1 número acima; manga longa, oversized e o resto no tamanho do cliente.'; 
     const pkOf=nm=>/^toalh/i.test(nm)?(/rosto|50x80/i.test(nm)?'toalha de rosto':/banho|70x140/i.test(nm)?'toalha de banho':'toalha dohler'):norm(nm).replace(/ pv$/,'');
     const fa=gs.filter(g=>g.falta>0&&!g.marcado); let tot=0, semC=0, pcs=0; const porP={};
     fa.forEach(g=>{ pcs+=g.falta; const c=custoDe(pkOf(g.peca)); if(c==null) semC+=g.falta; else { tot+=c*g.falta; porP[g.peca]=(porP[g.peca]||0)+c*g.falta; } });
@@ -2395,7 +2396,10 @@ function renderComprar(gs,L){
     L.appendChild(av); }
   const fal=gs.filter(g=>g.falta>0).sort(ORDC), sobra=gs.filter(g=>g.falta===0&&g.cobre>0).sort(ORDC);
   if(!fal.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='Nada para comprar ✅'; L.appendChild(e); }
-  if(fal.length){ barraCopiar(gs,L); renderComprarPrazo(gs,L); } else if(comprasHoje().length) renderComprarPrazo(gs,L);
+  if(fal.length){ barraCopiar(gs,L); renderComprarPrazo(gs,L); }
+  { const CH=comprasHoje(); if(CH.length){ const d=document.createElement('div'); d.className='grp'; d.style.setProperty('--c','#16a34a');
+      const q=CH.reduce((s,c)=>s+(+c.m.qtd||0),0); d.innerHTML='<h2>✓ Comprados hoje <small>'+q+' pç · ficam aqui até amanhã</small></h2>';
+      CH.slice().sort((a,b)=>b.m.t-a.m.t).forEach(c=>d.appendChild(rowComprado(c))); L.appendChild(d); } }
   if(false&&sobra.length){ const s=document.createElement('div'); s.className='grp'; s.style.setProperty('--c','#0d9488');
     s.innerHTML='<h2>📦 Sai da sobra do estoque <small>'+sobra.reduce((a,g)=>a+g.cobre,0)+' pç</small></h2><div class="row" style="font-size:12.5px;color:var(--mut)">Não precisa comprar: tem sobra de compras anteriores. Toque em Usar para dar a saída para o pedido.</div>';
     sobra.forEach(g=>{ const r=document.createElement('div'); r.className='row'; r.innerHTML='<div class="txt"><div class="t"></div><div class="d"></div></div><div class="qty"></div><button class="estb">📦 Usar</button>';
@@ -3122,5 +3126,5 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const a=
  else if(e.key==='/'){const s=R.querySelector('section.v.on input[type=search],section.v.on input');if(s){s.focus();e.preventDefault()}}});
 })();
 </script>
-<script id="autoup">(function(){var V="1797849690";function ck(){fetch("versao.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(t&&t!==V){location.reload()}}).catch(function(){})}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ck()});setInterval(ck,60000);setTimeout(ck,3000)})();</script></body>
+<script id="autoup">(function(){var V="1797850886";function ck(){fetch("versao.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(t&&t!==V){location.reload()}}).catch(function(){})}document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")ck()});setInterval(ck,60000);setTimeout(ck,3000)})();</script></body>
 </html>
