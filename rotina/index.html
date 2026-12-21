@@ -64,7 +64,9 @@ label{display:block;color:var(--mu);font-size:15px;margin:12px 0 4px}input:not([
 <button class="bt" id="feito"></button>
 <div id="ats"><div class="linha"><button class="sec" data-m="15">Atrasei<br>15 min</button><button class="sec" data-m="30">Atrasei<br>30 min</button><button class="sec" data-m="60">Atrasei<br>1 hora</button></div><p class="sub" id="av" role="status" style="margin:10px 0 0"></p></div></main>
 <h2 class="larg">Seu dia</h2><div class="cart" id="lista"></div>
-<p style="display:flex;gap:8px"><button class="sec" id="novo" style="flex:1">Novo bloco</button><button class="sec" id="zera" style="flex:1">Refazer o dia</button></p></div>
+<p style="display:flex;gap:8px"><button class="sec" id="novo" style="flex:1">Novo bloco</button><button class="sec" id="zera" style="flex:1">Refazer o dia</button></p>
+<div id="ama" hidden><h2 class="larg">Amanhã</h2><div class="cart" id="lam"></div></div>
+<div class="cart" id="con" style="padding:16px;margin-top:20px"><b>Receber o dia montado</b><p class="sub" style="margin:4px 0 10px">Cole o código que o Claude te mandou. É uma vez só.</p><input id="cod" aria-label="Código" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Código"><button class="bt" id="bcon" style="margin-top:10px;min-height:50px;font-size:17px">Conectar</button><p class="sub" id="cs" role="status" style="margin:8px 0 0"></p></div></div>
 <div id="evo" hidden><div class="num"><span id="nt">Sua semana</span><b class="larg" id="np"></b><p id="nc"></p></div>
 <h2 class="larg">Dia a dia</h2><div class="cart"><div class="sem" id="sem"></div></div>
 <h2 class="larg">O que você mais fez</h2><div class="per"><button data-p="7" aria-pressed="true">Esta semana</button><button data-p="30" aria-pressed="false">30 dias</button></div><div class="cart" id="rk"></div></div>
@@ -89,10 +91,10 @@ const tipo=d=>['dom','util','saida','util','util','saida','sab'][d.getDay()];
 const chave=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,0)+'-'+String(d.getDate()).padStart(2,0);
 let K,D,ult=null,voz=false,ctx,wl,rep,soneca=0;
 const agoraM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-function carrega(novo){const d=new Date();K=chave(d);D=novo?null:ler('rot:'+K);if(!D){const m=ler('mod:'+tipo(d));D=(UNICO[K]||m||BASE[tipo(d)]).map(obj);salva()}ult=atual()?.id||null;
+function carrega(novo){const d=new Date();K=chave(d);D=novo?null:ler('rot:'+K);if(!D){const m=ler('mod:'+tipo(d)),pl=ler('pl:'+K);if(pl)gra('pv',K+pl.v);D=((pl&&pl.p)||UNICO[K]||m||BASE[tipo(d)]).map(obj);salva()}ult=atual()?.id||null;
  try{Object.keys(localStorage).filter(k=>k.startsWith('rot:')&&k!=='rot:'+K).forEach(k=>{const v=ler(k),H=ler('hist')||{};if(v&&!H[k.slice(4)])resumo(k.slice(4),v);localStorage.removeItem(k)})}catch(e){}resumo(K,D)}
 function resumo(k,l){const H=ler('hist')||{},v=l.filter(b=>!b.cut||b.ok);H[k]=v.map(b=>[b.n,b.ok?1:0]);const ks=Object.keys(H).sort();while(ks.length>120)delete H[ks.shift()];gra('hist',H)}
-function salva(){D.sort((a,b)=>a.h-b.h);gra('rot:'+K,D);resumo(K,D)}
+function salva(){D.sort((a,b)=>a.h-b.h);gra('rot:'+K,D);resumo(K,D);manda()}
 const vivos=()=>D.filter(b=>!b.cut);
 const atual=()=>vivos().filter(b=>b.h<=agoraM()).pop();
 const prox=()=>vivos().find(b=>b.h>agoraM());
@@ -141,9 +143,21 @@ let E;function edita(b){E=b;$('et').textContent=b?'Mudar bloco':'Novo bloco';$('
 function fim(){salva();if($('es').checked)gra('mod:'+tipo(new Date()),D.map(b=>[hh(b.h),b.n,b.f,b.x?1:0]));ult=atual()?.id||null;$('ed').close();tela()}
 $('novo').onclick=()=>edita(null);$('ecan').onclick=()=>$('ed').close();$('edel').onclick=()=>{D=D.filter(b=>b!==E);fim()};
 $('esal').onclick=()=>{if(!$('eh').value||!$('en').value.trim())return $('en').focus();const b=E||obj(['00:00','','',0]);b.h=mn($('eh').value);b.n=$('en').value.trim();b.f=$('ef').value.trim();b.x=$('ex').checked;b.cut=false;if(!E)D.push(b);fim()};
-function tic(){if(K!==chave(new Date())){carrega();ult=null}const a=atual();if(a&&a.id!==ult){ult=a.id;soneca=0;$('av').textContent='';if(agoraM()-a.h<10)chama(a)}else if(soneca&&Date.now()>=soneca&&a){soneca=0;chama(a)}tela()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){ctx?.resume?.();acesa();tic()}});
+function tic(){if(K!==chave(new Date())){carrega();ult=null;amanha()}const a=atual();if(a&&a.id!==ult){ult=a.id;soneca=0;$('av').textContent='';if(agoraM()-a.h<10)chama(a)}else if(soneca&&Date.now()>=soneca&&a){soneca=0;chama(a)}tela()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){ctx?.resume?.();acesa();tic();busca().catch(()=>{})}});
 if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&/iPhone|iPad/.test(navigator.userAgent))$('inst').hidden=false;
-carrega();tela();setInterval(tic,1000);
+// sincroniza com o plano do dia (o código fica só neste aparelho)
+const SB='https://fwpqsegxjxmulfvizliq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE';let tm;
+const rpc=async(f,b)=>{const r=await fetch(SB+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_chave:ler('cod'),...b})});if(!r.ok)throw Error(r.status);return r.json()};
+function manda(){if(!ler('cod'))return;gra('sujo',1);clearTimeout(tm);tm=setTimeout(envia,1200)}
+async function envia(){try{const j=await rpc('rotina_gravar',{p_dia:K,p_status:D.filter(b=>!b.cut||b.ok).map(b=>[hh(b.h),b.n,b.ok?1:0])});if(j.ok)gra('sujo',0)}catch(e){}}
+async function busca(){if(!ler('cod'))return false;const j=await rpc('rotina_ler',{});if(j.erro)return false;
+ const H=ler('hist')||{};for(const d of j.dias){if(d.plano)gra('pl:'+d.dia,{v:d.v,p:d.plano.map(b=>[b.h,b.n,b.f||'',b.x?1:0])});if(d.status&&d.dia!==K&&!H[d.dia])H[d.dia]=d.status.map(b=>[b[1],b[2]])}gra('hist',H);
+ try{Object.keys(localStorage).filter(k=>k.startsWith('pl:')&&k.slice(3)<K).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ const pl=ler('pl:'+K);if(pl&&ler('pv')!==K+pl.v){const f=new Set(D.filter(b=>b.ok).map(b=>b.n));D=pl.p.map(obj);D.forEach(b=>b.ok=f.has(b.n));gra('pv',K+pl.v);ult=null;salva();const a=atual();if(a&&(f.has(a.n)||agoraM()>a.h))ult=a.id}
+ if(ler('sujo'))envia();SIG='';amanha();tela();return true}
+function amanha(){const pl=ler('pl:'+chave(mais(new Date(),1)));$('ama').hidden=!pl;$('con').hidden=!!ler('cod');if(pl)$('lam').replaceChildren(...[...pl.p].sort((a,b)=>a[0]<b[0]?-1:1).map(b=>{const r=document.createElement('div');r.className='it';r.style.gridTemplateColumns='58px 1fr';const h=document.createElement('span');h.className='h';h.textContent=b[0];const n=document.createElement('span');n.textContent=b[1];n.style.fontWeight=600;r.append(h,n);return r}))}
+$('bcon').onclick=async()=>{const c=$('cod').value.replace(/[^a-z0-9]/gi,'').toLowerCase();if(!c)return $('cod').focus();gra('cod',c);$('cs').textContent='Conectando...';let ok=false,rede=false;try{ok=await busca()}catch(e){rede=true}if(!ok){gra('cod',null);amanha();$('cs').textContent=rede?'Sem internet. Tente de novo.':'Código errado. Confira e cole de novo.'}else manda()};
+carrega();amanha();tela();setInterval(tic,1000);busca().catch(()=>{});setInterval(()=>{if(document.visibilityState==='visible')busca().catch(()=>{})},60000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
