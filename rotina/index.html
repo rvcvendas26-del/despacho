@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Rotina</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rotina">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14201c">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#14201c;--sup:#1e2e28;--lin:#30443c;--tx:#f2f5ef;--mu:#a3b5ab;--ac:#ffc24b;--ok:#7fd6a0}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 -apple-system,system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 112px);max-width:560px;margin:auto}
+button,input,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer;min-height:48px;border-radius:14px;padding:0 16px;font-weight:600}
+[hidden]{display:none!important}
+.topo{display:flex;justify-content:space-between;color:var(--mu);font-size:15px;margin-bottom:18px}
+#agora h1{font-size:34px;line-height:1.12;margin:4px 0 8px;letter-spacing:-.02em;text-wrap:balance}
+.rot{color:var(--ac);font-weight:600}.sub{color:var(--mu)}
+#falta{font-size:22px;font-weight:600;margin-top:14px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--lin);border-radius:9px;margin:10px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.bt{width:100%;background:var(--ac);color:#221800;min-height:56px;font-size:19px}.bt.ok{background:var(--ok);color:#062012}
+.linha{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.sec{background:var(--sup);border:1px solid var(--lin);padding:0 6px}
+h2{font-size:17px;margin:30px 0 6px}
+.it{display:grid;grid-template-columns:56px 1fr 48px;align-items:center;width:100%;border-bottom:1px solid var(--lin);min-height:58px}
+.it .h{color:var(--mu);font-variant-numeric:tabular-nums}.it .n{background:none;text-align:left;padding:8px 0;border-radius:0;font-weight:500}
+.it.at .h,.it.at .n{color:var(--ac);font-weight:700}.it.pas{opacity:.62}.it.cut .n{text-decoration:line-through}
+.ck{width:30px;min-height:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--mu);background:none;justify-self:end;position:relative}
+.ck:after{content:"";position:absolute;inset:-11px}.ck.on{background:var(--ok);border-color:var(--ok);color:#062012}
+.rod{position:fixed;left:0;right:0;bottom:0;background:var(--sup);border-top:1px solid var(--lin);padding:10px 16px calc(env(safe-area-inset-bottom) + 10px)}
+.rod>div{max-width:528px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}.rod p{margin:0;font-size:14px;color:var(--mu)}.rod b{color:var(--tx);display:block;font-size:16px}
+#voz{background:var(--ac);color:#221800;white-space:nowrap}#voz.on{background:var(--lin);color:var(--tx)}
+#al{position:fixed;inset:0;background:var(--ac);color:#221800;z-index:9;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 48px) 24px calc(env(safe-area-inset-bottom) + 28px)}
+#al h1{font-size:44px;line-height:1.05;margin:10px 0;text-wrap:balance}#al p{font-size:21px;margin:0}#al .a{background:#221800;color:#fff;width:100%;min-height:72px;font-size:22px}#al .b{background:none;width:100%;margin-top:8px}
+dialog{border:0;border-radius:20px;background:var(--sup);color:var(--tx);width:min(92vw,480px);padding:20px}dialog::backdrop{background:#000a}
+label{display:block;color:var(--mu);font-size:15px;margin:12px 0 4px}input:not([type=checkbox]),textarea{width:100%;background:var(--bg);border:1px solid var(--lin);border-radius:12px;padding:12px;min-height:48px}
+.cx{display:flex;gap:10px;align-items:center;color:var(--tx);min-height:44px}.cx input{width:22px;height:22px}
+.inst{background:var(--sup);border:1px solid var(--lin);border-radius:14px;padding:14px;margin-bottom:18px;font-size:16px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+</style></head><body>
+<div class="inst" id="inst" hidden><b>Instale no celular:</b> no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</div>
+<div class="topo"><span id="dia"></span><span id="cont"></span></div>
+<main id="agora"><div class="rot" id="rot"></div><h1 id="tit"></h1><div class="sub" id="dica"></div>
+<div id="falta"></div><div class="bar"><i id="pb"></i></div>
+<button class="bt" id="feito"></button>
+<div id="ats"><div class="linha"><button class="sec" data-m="15">Atrasei 15 min</button><button class="sec" data-m="30">Atrasei 30 min</button><button class="sec" data-m="60">Atrasei 1 h</button></div><p class="sub" id="av" role="status" style="margin:10px 0 0"></p></div></main>
+<h2>Seu dia</h2><div id="lista"></div>
+<p style="display:flex;gap:8px"><button class="sec" id="novo" style="flex:1">Novo bloco</button><button class="sec" id="zera" style="flex:1">Refazer o dia</button></p>
+<div class="rod"><div><p><b id="vt">Voz desligada</b><span id="vs"></span></p><button id="voz">Ligar voz</button></div></div>
+<div id="al" role="alertdialog" aria-labelledby="at" hidden><div><p>Agora é</p><h1 id="at"></h1><p id="ap"></p></div><div><button class="a" id="aok">Vou fazer agora</button><button class="b" id="arep">Me chama de novo em 5 min</button></div></div>
+<dialog id="ed"><form method="dialog"><b id="et"></b><label for="eh">Hora</label><input type="time" id="eh" required><label for="en">O que fazer</label><input id="en" required maxlength="60"><label for="ef">O que a voz fala</label><textarea id="ef" rows="3" maxlength="200"></textarea>
+<label class="cx"><input type="checkbox" id="ex">Hora fixa (não empurra com atraso)</label><label class="cx"><input type="checkbox" id="es">Mudar em todos os dias iguais a este</label>
+<div class="linha"><button type="button" class="sec" id="edel">Apagar</button><button type="button" class="sec" id="ecan">Cancelar</button><button type="button" class="bt" id="esal" style="min-height:48px;font-size:17px">Salvar</button></div></form></dialog>
+<script>
+const $=i=>document.getElementById(i);
+// [hora, nome, fala, fixo]
+const MANHA=[['05:00','Levantar','Bom dia. Levanta, bebe água e lava o rosto. Sem celular agora.',1],['05:20','Devocional','Hora do devocional. Dez minutos só seus.'],['05:30','Pedal','Hora do pedal. Começa leve. Se faltar pique, dez minutos já contam.'],['06:30','Café e banho','Café preto e banho. O dia de trabalho começa às sete.'],['07:00','Artes e mensagens','Confere as artes, as pendências e responde os clientes. Até as oito.'],['08:00','Matrizes','Agora é matriz. Até as nove.'],['09:00','Produção','Começa a produção. Primeiro o que sai hoje.'],['12:00','Almoço','Para tudo e almoça. Refeição completa.',1],['13:00','Terminar a produção','Volta para a produção. Só o que sai hoje, até duas e meia.'],['14:30','Embalar e etiquetar','Para a produção. Agora é embalar e etiquetar.',1],['15:15','Sair para despachar','Sai agora para despachar. O limite é quatro horas.',1],['16:00','Vender','Hora de vender. Orçamentos, retornos e empresas novas.',1],['17:00','Encerrar o trabalho','Encerra. Anota a primeira tarefa de amanhã.',1],['17:30','Soneca','Soneca de vinte e cinco minutos.',1]];
+const NOITE=[['17:55','Tempo livre','Acorda. O trabalho acabou, o resto do dia é seu.'],['19:15','Jantar','Hora do jantar. Termina até as oito.',1],['20:00','Descanso e jejum','Jejum começou. Deixa a bike e a roupa prontas para amanhã.',1],['22:00','Cama, sem celular','Celular fora do quarto. Hora de dormir.',1]];
+const SAIDA=[['17:55','Lanche e se arrumar','Acorda. Lanche reforçado e se arruma para sair.',1],['19:00','Noite','Trabalho acabou. Aproveita a noite.'],['22:00','Refeição leve','Come algo leve e deixa a bike e a roupa prontas.',1],['22:45','Cama, sem celular','Celular fora do quarto. Hora de dormir.',1]];
+const FDS=[['05:00','Levantar','Bom dia. Levanta e bebe água.',1],['05:20','Devocional','Hora do devocional. Dez minutos só seus.'],['05:30','Tempo livre','O dia é seu.'],['12:00','Almoço','Hora do almoço. Refeição completa.',1]];
+const BASE={util:[...MANHA,...NOITE],saida:[...MANHA,...SAIDA],sab:[...FDS,...NOITE.slice(1)],dom:[...FDS,['18:00','Lanche e se arrumar','Lanche reforçado e se arruma para sair.',1],...SAIDA.slice(1)]};
+const UNICO={'2026-12-21':[['06:00','Compra e volta','Compra e volta. Confere se pegou tudo para os pedidos de hoje.'],['11:00','Conferir e separar','Confere a mercadoria e separa por pedido.'],['12:00','Almoço','Para tudo e almoça.',1],['12:30','Produção','Produz só o que sai hoje.'],['14:30','Embalar e etiquetar','Para a produção. Agora é embalar e etiquetar.',1],['15:15','Sair para despachar','Sai agora para despachar. O limite é quatro horas.',1],['16:00','Clientes e pendências','Clientes e pendências, até cinco e meia.',1],['17:30','Encerrar o trabalho','Encerra. Anota a primeira tarefa de amanhã.',1],['18:00','Tempo livre','O trabalho acabou. O resto do dia é seu.',1],...NOITE.slice(1)]};
+const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},gra=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mn=h=>+h.slice(0,2)*60+ +h.slice(3),hh=m=>String(m/60|0).padStart(2,0)+':'+String(m%60).padStart(2,0);
+const obj=a=>({id:Math.random().toString(36).slice(2),h:mn(a[0]),n:a[1],f:a[2],x:!!a[3],ok:false,cut:false});
+const tipo=d=>['dom','util','saida','util','util','saida','sab'][d.getDay()];
+const chave=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,0)+'-'+String(d.getDate()).padStart(2,0);
+let K,D,ult=null,voz=false,ctx,wl,rep,soneca=0;
+const agoraM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function carrega(novo){const d=new Date();K=chave(d);D=novo?null:ler('rot:'+K);if(!D){const m=ler('mod:'+tipo(d));D=(UNICO[K]||m||BASE[tipo(d)]).map(obj);salva()}ult=atual()?.id||null;
+ try{Object.keys(localStorage).filter(k=>k.startsWith('rot:')&&k!=='rot:'+K).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function salva(){D.sort((a,b)=>a.h-b.h);gra('rot:'+K,D)}
+const vivos=()=>D.filter(b=>!b.cut);
+const atual=()=>vivos().filter(b=>b.h<=agoraM()).pop();
+const prox=()=>vivos().find(b=>b.h>agoraM());
+function dura(m){return m<60?m+' min':(m/60|0)+' h'+(m%60?' '+m%60+' min':'')}
+function tela(){const a=atual(),p=prox(),m=agoraM(),d=new Date();
+ $('dia').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ $('cont').textContent=D.filter(b=>b.ok).length+' de '+vivos().length+' feitos';
+ $('rot').textContent=a?'Agora':'Ainda não começou';$('tit').textContent=a?a.n:'Descanse';$('dica').textContent=a?a.f:'';
+ $('falta').textContent=p?(a?'Faltam ':'Começa em ')+dura(p.h-m)+', depois '+p.n:'Fim do dia';
+ $('pb').style.width=a?(p?Math.min(100,(m-a.h)/(p.h-a.h)*100):100)+'%':'0';
+ $('feito').hidden=!a;$('ats').hidden=!a||!p;if(a){$('feito').textContent=a.ok?'Feito. Toque para desfazer':'Feito';$('feito').classList.toggle('ok',a.ok)}
+ $('lista').replaceChildren(...D.map(b=>{const r=document.createElement('div');r.className='it'+(b===a?' at':b.h<m?' pas':'')+(b.cut?' cut':'');
+  const h=document.createElement('span');h.className='h';h.textContent=hh(b.h);const n=document.createElement('button');n.className='n';n.textContent=b.n+(b.cut?' (não coube)':'');n.onclick=()=>edita(b);
+  const c=document.createElement('button');c.className='ck'+(b.ok?' on':'');c.textContent=b.ok?'✓':'';c.setAttribute('aria-label',(b.ok?'Desfazer ':'Marcar feito: ')+b.n);c.onclick=()=>{b.ok=!b.ok;salva();tela()};r.append(h,n,c);return r}));
+ $('vt').textContent=voz?'Voz ligada':'Voz desligada';$('vs').textContent=voz?'Deixe o app aberto e a tela acesa':'Toca e fala na troca de bloco';$('voz').textContent=voz?'Desligar':'Ligar voz';$('voz').classList.toggle('on',voz)}
+function atrasa(n){const m=agoraM(),f=D.find(b=>b.x&&!b.cut&&b.h>m),L=f?f.h:1440;let q=0;
+ for(const b of D)if(b.h>m&&!b.x&&!b.cut&&b.h<L){q++;if(b.h+n>=L)b.cut=true;else b.h+=n}
+ salva();tela();$('av').textContent=q?'Pronto, empurrei até '+(f?hh(f.h)+' ('+f.n+'), que é hora fixa.':'o fim do dia.'):f.n+' às '+hh(f.h)+' é hora fixa e não muda. Faça só o essencial até lá.'}
+function bip(){if(!ctx)return;const t=ctx.currentTime;[0,.22,.44].forEach((s,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=[660,830,990][i];g.gain.setValueAtTime(.0001,t+s);g.gain.exponentialRampToValueAtTime(.7,t+s+.02);g.gain.exponentialRampToValueAtTime(.0001,t+s+.2);o.connect(g).connect(ctx.destination);o.start(t+s);o.stop(t+s+.21)})}
+function fala(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang));if(v)u.voice=v;u.rate=.98;speechSynthesis.speak(u)}
+function chama(b){$('at').textContent=b.n;$('ap').textContent=b.f;$('al').hidden=false;$('aok').focus();clearInterval(rep);const t=()=>{bip();setTimeout(()=>{if(!$('al').hidden)fala(b.f||b.n)},900)};if(voz){t();rep=setInterval(t,14000)}}
+function para(){clearInterval(rep);if('speechSynthesis'in window)speechSynthesis.cancel();$('al').hidden=true;tela()}
+$('aok').onclick=()=>{soneca=0;para()};$('arep').onclick=()=>{soneca=Date.now()+3e5;para()};
+async function acesa(){try{if(voz&&document.visibilityState==='visible')wl=await navigator.wakeLock?.request('screen')}catch(e){}}
+$('voz').onclick=()=>{voz=!voz;if(voz){const C=window.AudioContext||window.webkitAudioContext;if(C){ctx=ctx||new C();ctx.resume()}bip();const a=atual();fala('Voz ligada. '+(a?'Agora é '+a.n+'.':''));acesa()}else{wl?.release?.();wl=null;para()}tela()};
+$('feito').onclick=()=>{const a=atual();a.ok=!a.ok;salva();tela()};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>atrasa(+b.dataset.m));
+$('zera').onclick=()=>{if($('zera').dataset.c){delete $('zera').dataset.c;$('zera').textContent='Refazer o dia';carrega(true);tela()}else{$('zera').dataset.c=1;$('zera').textContent='Confirmar?';setTimeout(()=>{delete $('zera').dataset.c;$('zera').textContent='Refazer o dia'},4000)}};
+let E;function edita(b){E=b;$('et').textContent=b?'Mudar bloco':'Novo bloco';$('eh').value=b?hh(b.h):hh(Math.min(1439,agoraM()+15));$('en').value=b?b.n:'';$('ef').value=b?b.f:'';$('ex').checked=b?b.x:false;$('es').checked=false;$('edel').hidden=!b;$('ed').showModal()}
+function fim(){salva();if($('es').checked)gra('mod:'+tipo(new Date()),D.map(b=>[hh(b.h),b.n,b.f,b.x?1:0]));ult=atual()?.id||null;$('ed').close();tela()}
+$('novo').onclick=()=>edita(null);$('ecan').onclick=()=>$('ed').close();$('edel').onclick=()=>{D=D.filter(b=>b!==E);fim()};
+$('esal').onclick=()=>{if(!$('eh').value||!$('en').value.trim())return $('en').focus();const b=E||obj(['00:00','','',0]);b.h=mn($('eh').value);b.n=$('en').value.trim();b.f=$('ef').value.trim();b.x=$('ex').checked;b.cut=false;if(!E)D.push(b);fim()};
+function tic(){if(K!==chave(new Date())){carrega();ult=null}const a=atual();if(a&&a.id!==ult){ult=a.id;soneca=0;$('av').textContent='';if(agoraM()-a.h<10)chama(a)}else if(soneca&&Date.now()>=soneca&&a){soneca=0;chama(a)}tela()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){ctx?.resume?.();acesa();tic()}});
+if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&/iPhone|iPad/.test(navigator.userAgent))$('inst').hidden=false;
+carrega();tela();setInterval(tic,1000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
