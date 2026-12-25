@@ -1,0 +1,338 @@
+<!-- KRATES · site 2027 v3 (estúdio cinza, do zero) · fragmento para o GHL -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+html,body{overflow-x:clip}
+#kx{--bg:#E5E4E9;--bg2:#DCDBE1;--ink:#121212;--mut:#5E5D63;--line:#C9C8CF;--wa:#1FA855;
+ font-family:Archivo,system-ui,sans-serif;font-stretch:100%;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;
+ width:100vw;margin-left:calc(50% - 50vw);overflow-x:clip;position:relative;text-align:left}
+#kx *,#kx *::before,#kx *::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+#kx img,#kx video{display:block;max-width:100%}
+#kx a{color:inherit;text-decoration:none}
+#kx button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#kx :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#kx .w{max-width:1320px;margin:0 auto;padding:0 28px}
+#kx .cond{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.005em;line-height:.88}
+#kx svg.wa{width:19px;height:19px;fill:currentColor;flex:none}
+#kx .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .2s,background .2s,color .2s}
+#kx .btn:hover{transform:translateY(-2px)}
+#kx .b1{background:var(--ink);color:#fff}
+#kx .bwa{background:var(--wa);color:#fff}
+#kx .b2{border:1.5px solid var(--ink)}
+#kx .b2:hover{background:var(--ink);color:#fff}
+#kx .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;background:var(--ink);color:#fff;padding:5px 10px;border-radius:4px}
+
+#kx .top{position:sticky;top:0;z-index:50;transition:background .3s,box-shadow .3s}
+#kx .top.sol{background:rgba(229,228,233,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
+#kx .top .w{height:72px;display:flex;align-items:center;gap:28px}
+#kx .logo{display:flex;align-items:center;gap:8px;font-stretch:62%;font-weight:900;font-size:28px;letter-spacing:.06em}
+#kx .logo img{height:34px}
+#kx .nav{display:flex;gap:26px;margin-left:auto;font-weight:600;font-size:15px}
+#kx .nav a{position:relative}
+#kx .nav a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--ink);transform:scaleX(0);transition:transform .25s;transform-origin:left}
+#kx .nav a:hover::after{transform:scaleX(1)}
+#kx .top .btn{height:44px;padding:0 20px;font-size:14px}
+@media(max-width:860px){#kx .nav{display:none}#kx .top .btn{margin-left:auto}}
+
+#kx .hero{position:relative;height:calc(100svh - 72px);min-height:620px;max-height:980px;overflow:hidden}
+#kx .giant{position:absolute;left:50%;top:4%;transform:translateX(-50%);font-stretch:62%;font-weight:900;font-size:min(34vw,560px);line-height:.8;color:#D3D2D8;letter-spacing:-.01em;white-space:nowrap;user-select:none;pointer-events:none;overflow:hidden}
+#kx .giant span{display:inline-block;transform:translateY(110%);animation:kxup 1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes kxup{to{transform:none}}
+#kx .stage{position:absolute;left:0;right:0;bottom:0;height:88%;display:flex;justify-content:center;pointer-events:none}
+#kx .fr{position:relative;height:100%;aspect-ratio:4/5}
+#kx .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;opacity:0;transform:scale(1.04);transition:opacity .45s,transform 3.2s ease-out;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+#kx .stage img.on{opacity:1;transform:none}
+#kx .hl{position:absolute;left:28px;bottom:48px;max-width:430px;z-index:3}
+#kx .hl h1{font-size:clamp(46px,5.6vw,86px)}
+#kx .hl h1 .ln{display:block;overflow:hidden}
+#kx .hl h1 .ln span{display:block;transform:translateY(105%);animation:kxup .9s cubic-bezier(.2,.8,.2,1) forwards}
+#kx .hl p{margin-top:16px;font-size:17px;color:#2b2b2f;max-width:360px;opacity:0;animation:kxin .8s 1.1s forwards}
+#kx .hl .bts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;opacity:0;animation:kxin .8s 1.25s forwards}
+@keyframes kxin{to{opacity:1}}
+#kx .hr{position:absolute;right:28px;bottom:48px;z-index:3;text-align:right;opacity:0;animation:kxin .8s 1.4s forwards}
+#kx .hr .now{font-size:13px;color:var(--mut);margin-bottom:8px}
+#kx .hr .nm{font-stretch:75%;font-weight:800;font-size:24px;line-height:1.1;max-width:240px;margin-left:auto}
+#kx .hr .dots{display:flex;gap:6px;justify-content:flex-end;margin-top:14px}
+#kx .hr .dots i{width:22px;height:3px;background:var(--line);border-radius:2px;overflow:hidden;position:relative}
+#kx .hr .dots i.on::after{content:"";position:absolute;inset:0;background:var(--ink);animation:kxbar 3.2s linear forwards;transform-origin:left}
+@keyframes kxbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#kx .fatos{position:absolute;left:28px;top:28px;z-index:3;display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px;opacity:0;animation:kxin .8s 1.5s forwards}
+#kx .fatos span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:9px;vertical-align:1px}
+@media(max-width:900px){
+ #kx .hero{height:auto;max-height:none;min-height:0;padding-bottom:30px}
+ #kx .giant{top:2%;font-size:38vw}
+ #kx .stage{position:relative;height:auto}#kx .fr{height:auto;width:100%;max-width:520px}
+ #kx .hl,#kx .hr,#kx .fatos{position:relative;left:auto;right:auto;bottom:auto;top:auto;padding:0 22px}
+ #kx .fatos{flex-direction:row;flex-wrap:wrap;gap:6px 16px;padding-top:18px;padding-bottom:6px}
+ #kx .hr{text-align:left;margin:16px 0 26px}#kx .hr .nm{margin-left:0}#kx .hr .dots{justify-content:flex-start}
+ #kx .hl .bts .btn{flex:1}
+}
+
+#kx .fita{background:var(--ink);color:#fff;overflow:hidden;padding:16px 0;white-space:nowrap}
+#kx .fita div{display:inline-flex;gap:44px;animation:kxmq 40s linear infinite;font-stretch:62%;font-weight:800;font-size:26px;text-transform:uppercase}
+#kx .fita b{color:#8d8c93;font-weight:800}
+@keyframes kxmq{to{transform:translateX(-50%)}}
+
+#kx .sec{padding:110px 0}
+#kx .sh{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:38px;flex-wrap:wrap}
+#kx .sh h2{font-size:clamp(48px,7vw,104px)}
+#kx .sh p{max-width:380px;color:var(--mut);font-size:16px}
+
+#kx .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+#kx .filtros button{height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:14px;transition:.2s}
+#kx .filtros button:hover{border-color:var(--ink)}
+#kx .filtros button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#kx .grade{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 18px}
+#kx .pd{display:flex;flex-direction:column;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#kx .pd.on{opacity:1;transform:none}
+#kx .pd.esc{display:none}
+#kx .pd .ft{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:6px;background:var(--bg2)}
+#kx .pd .ft img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#kx .pd:hover .ft img{transform:scale(1.06)}
+#kx .pd .ft .tag{position:absolute;left:12px;top:12px}
+#kx .pd .ft .pedir{position:absolute;left:12px;right:12px;bottom:12px;height:48px;border-radius:999px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s}
+#kx .pd:hover .pedir,#kx .pd .pedir:focus-visible{transform:none}
+#kx .pd .pedir:hover{background:var(--wa)}
+#kx .pd .pedir svg{width:17px;height:17px;fill:currentColor}
+#kx .pd h3{font-size:18px;font-weight:700;margin-top:14px;line-height:1.25}
+#kx .pd p{font-size:14px;color:var(--mut);margin-top:3px}
+@media(max-width:1000px){#kx .grade{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){#kx .grade{grid-template-columns:1fr 1fr;gap:26px 12px}#kx .pd h3{font-size:15px}#kx .pd .ft .pedir{transform:none;height:40px;font-size:12px;left:8px;right:8px;bottom:8px}}
+#kx .catpdf{margin-top:44px;display:flex;justify-content:center}
+
+#kx .bord{background:var(--ink);color:#fff;overflow:hidden}
+#kx .bord .w{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;align-items:center}
+#kx .bord .im{border-radius:8px;overflow:hidden;aspect-ratio:4/5;position:relative}
+#kx .bord .im img{width:100%;height:120%;object-fit:cover;will-change:transform}
+#kx .bord h2{font-size:clamp(52px,6.6vw,100px)}
+#kx .bord h2 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px #fff}
+#kx .bord p{color:#c9c8ce;font-size:17px;margin-top:20px;max-width:480px}
+#kx .nums{display:grid;grid-template-columns:1fr 1fr;gap:28px 24px;margin-top:40px}
+#kx .nums b{display:block;font-stretch:62%;font-weight:900;font-size:64px;line-height:1}
+#kx .nums span{color:#a9a8ae;font-size:14px}
+#kx .stitch{display:block;width:100%;height:14px;margin-top:40px}
+#kx .stitch path{stroke:#fff;stroke-width:2;stroke-dasharray:10 8;fill:none}
+@media(max-width:900px){#kx .bord .w{grid-template-columns:1fr;gap:40px}}
+
+#kx .orc{background:#F4F3F6;border-radius:14px;padding:46px;display:grid;grid-template-columns:.8fr 1.2fr;gap:44px}
+#kx .orc h2{font-size:clamp(46px,5.4vw,80px)}
+#kx .orc .lt{color:var(--mut);margin-top:14px}
+#kx .prog{display:flex;gap:6px;margin-top:26px}
+#kx .prog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+#kx .prog i.on{background:var(--ink)}
+#kx .q+.q{margin-top:26px}
+#kx .q h4{font-size:15px;font-weight:800;margin-bottom:10px}
+#kx .ops{display:flex;flex-wrap:wrap;gap:8px}
+#kx .op{height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:14px;transition:.2s;background:#fff}
+#kx .op small{font-weight:500;color:var(--mut);margin-left:6px}
+#kx .op:hover{border-color:var(--ink)}
+#kx .op[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#kx .op[aria-pressed=true] small{color:#bbb}
+#kx .orc .bwa{margin-top:30px;width:100%}
+#kx .orc .bwa[aria-disabled=true]{background:var(--line);color:var(--mut);pointer-events:none}
+@media(max-width:900px){#kx .orc{grid-template-columns:1fr;padding:28px 20px;gap:24px}}
+
+#kx .cli .w{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
+#kx .cli video{width:100%;border-radius:10px;aspect-ratio:9/16;max-height:640px;object-fit:cover;background:#000}
+#kx .cli h2{font-size:clamp(46px,5.6vw,84px)}
+#kx .cli ul{list-style:none;margin-top:28px;border-top:1px solid var(--line)}
+#kx .cli li{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);font-stretch:75%;font-weight:800;font-size:26px}
+#kx .cli li span{font-stretch:100%;font-weight:500;font-size:14px;color:var(--mut)}
+@media(max-width:900px){#kx .cli .w{grid-template-columns:1fr}#kx .cli video{max-height:560px}}
+
+#kx .passos{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink)}
+#kx .ps{padding:26px 22px 0 0;opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+#kx .ps.on{opacity:1;transform:none}
+#kx .ps b{font-stretch:62%;font-weight:900;font-size:72px;line-height:1;color:#c3c2c9}
+#kx .ps h3{font-size:21px;font-weight:800;margin:10px 0 6px}
+#kx .ps p{font-size:15px;color:var(--mut)}
+@media(max-width:860px){#kx .passos{grid-template-columns:1fr 1fr;gap:10px 18px}}
+
+#kx .faq{max-width:860px}
+#kx details{border-bottom:1px solid var(--line)}
+#kx summary{list-style:none;cursor:pointer;padding:22px 0;font-weight:700;font-size:19px;display:flex;justify-content:space-between;gap:20px}
+#kx summary::-webkit-details-marker{display:none}
+#kx summary::after{content:"+";font-size:26px;line-height:1;transition:transform .25s}
+#kx details[open] summary::after{transform:rotate(45deg)}
+#kx details p{padding:0 0 22px;color:var(--mut);font-size:16px;max-width:680px}
+
+#kx .fim{background:var(--ink);color:#fff;text-align:center;padding:120px 0 70px;overflow:hidden}
+#kx .fim h2{font-size:clamp(70px,14vw,220px);line-height:.82}
+#kx .fim p{color:#b9b8be;font-size:18px;margin:26px auto 34px;max-width:520px}
+#kx .fim .btn{height:64px;padding:0 38px;font-size:17px}
+#kx .contatos{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 40px;margin-top:70px;color:#b9b8be;font-size:15px}
+#kx .contatos b{color:#fff;display:block;font-size:17px}
+#kx footer{background:#0b0b0b;color:#87868c;font-size:12px;padding:20px 0 96px}
+#kx footer .w{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+#kx .fixo{position:fixed;right:20px;bottom:20px;z-index:60;transition:transform .35s,opacity .35s}
+#kx .fixo.esc{transform:translateY(160%);opacity:0}
+#kx .fixo .btn{box-shadow:0 14px 30px rgba(0,0,0,.25)}
+@media(max-width:700px){#kx .fixo{left:12px;right:12px;bottom:12px}#kx .fixo .btn{width:100%}#kx .sec{padding:80px 0}#kx .w{padding:0 20px}}
+
+#kx .rv{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+#kx .rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#kx *{animation:none!important;transition:none!important}#kx .giant span,#kx .hl h1 .ln span{transform:none}#kx .hl p,#kx .hl .bts,#kx .hr,#kx .fatos,#kx .pd,#kx .ps,#kx .rv{opacity:1;transform:none}}
+</style>
+
+<div id="kx">
+<svg width="0" height="0" style="position:absolute"><symbol id="kx-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></symbol></svg>
+
+<header class="top" id="kx-top"><div class="w">
+ <a class="logo" href="#kx-hero"><img src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_black.png" alt="">KRATES</a>
+ <nav class="nav"><a href="#kx-prod">Produtos</a><a href="#kx-bord">O bordado</a><a href="#kx-cli">Clientes</a><a href="#kx-orc">Orçamento</a><a href="#kx-faq">Dúvidas</a></nav>
+ <a class="btn bwa" data-wa="Olá, Krates! Quero um orçamento." href="#"><svg class="wa"><use href="#kx-wa"/></svg>WhatsApp</a>
+</div></header>
+
+<section class="hero" id="kx-hero">
+ <div class="giant" aria-hidden="true"><span style="animation-delay:.05s">K</span><span style="animation-delay:.1s">R</span><span style="animation-delay:.15s">A</span><span style="animation-delay:.2s">T</span><span style="animation-delay:.25s">E</span><span style="animation-delay:.3s">S</span></div>
+ <div class="fatos"><span>Mínimo 3 peças</span><span>Pronto em 5 dias úteis</span><span>Nota fiscal</span></div>
+ <div class="stage"><div class="fr" id="kx-stage"></div></div>
+ <div class="hl">
+  <h1 class="cond"><span class="ln"><span style="animation-delay:.35s">Sua marca.</span></span><span class="ln"><span style="animation-delay:.48s">Bordada</span></span><span class="ln"><span style="animation-delay:.61s">de verdade.</span></span></h1>
+  <p>Bonés, camisetas, polos, moletons e toalhas com a sua logo, bordados na nossa máquina em Guarulhos.</p>
+  <div class="bts"><a class="btn b1" href="#kx-orc">Fazer orçamento</a><a class="btn b2" href="#kx-prod">Ver produtos</a></div>
+ </div>
+ <div class="hr" aria-live="polite"><div class="now" id="kx-now">KR-B01</div><div class="nm" id="kx-nm">Boné Dad Hat com Sua Logo</div><div class="dots" id="kx-dots"></div></div>
+</section>
+
+<div class="fita" aria-hidden="true"><div id="kx-fita"></div></div>
+
+<section class="sec" id="kx-prod"><div class="w">
+ <div class="sh rv"><h2 class="cond">Escolha<br>a peça</h2><p>Cada produto tem um código. Toque em “Pedir” e o WhatsApp abre com ele preenchido.</p></div>
+ <div class="filtros" id="kx-filtros"></div>
+ <div class="grade" id="kx-grade"></div>
+ <div class="catpdf"><a class="btn b2" href="https://rvcvendas26-del.github.io/despacho/ks27/Catalogo-Krates-2027.pdf" target="_blank" rel="noopener">Baixar catálogo em PDF</a></div>
+</div></section>
+
+<section class="sec bord" id="kx-bord"><div class="w">
+ <div class="im rv"><img id="kx-par" loading="lazy" src="https://rvcvendas26-del.github.io/despacho/ks27/img/gpt_bordadeira.webp" alt="Bordadeira bordando uma logo em polo azul"></div>
+ <div class="rv">
+  <h2 class="cond">Bordado,<br><em>não</em> adesivo.</h2>
+  <p>Ponto por ponto, com linha de verdade. A logo fica com relevo e aguenta lavagem atrás de lavagem. Você aprova a prévia antes de a máquina começar.</p>
+  <svg class="stitch" viewBox="0 0 600 14" preserveAspectRatio="none"><path d="M0 7 Q75 0 150 7 T300 7 T450 7 T600 7"/></svg>
+  <div class="nums">
+   <div><b data-n="3">3</b><span>peças já é pedido</span></div>
+   <div><b data-n="5">5</b><span>dias úteis para ficar pronto</span></div>
+   <div><b data-n="10" data-p="+">+10</b><span>pedidos saindo por dia</span></div>
+   <div><b>NF</b><span>em todos os pedidos</span></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="sec" id="kx-orc"><div class="w">
+ <div class="orc rv">
+  <div><h2 class="cond">Orçamento<br>em 3 toques</h2><p class="lt">Escolha as opções e o WhatsApp abre com tudo escrito. Depois é só mandar a logo.</p><div class="prog" id="kx-prog"><i></i><i></i><i></i></div></div>
+  <div>
+   <div class="q"><h4>1. Qual peça?</h4><div class="ops" id="kx-q1"></div></div>
+   <div class="q"><h4>2. Quantas peças?</h4><div class="ops" id="kx-q2"></div></div>
+   <div class="q"><h4>3. Como vai a logo?</h4><div class="ops" id="kx-q3"></div></div>
+   <a class="btn bwa" id="kx-orcBtn" aria-disabled="true" href="#" target="_blank" rel="noopener"><svg class="wa"><use href="#kx-wa"/></svg><span id="kx-orcTxt">Escolha as 3 opções</span></a>
+  </div>
+ </div>
+</div></section>
+
+<section class="sec cli" id="kx-cli" style="padding-top:20px"><div class="w">
+ <video class="rv" controls playsinline preload="none" poster="https://res.cloudinary.com/knhchpqr/image/upload/v1794348820/site/krates_clientes_poster.jpg"><source src="https://res.cloudinary.com/knhchpqr/video/upload/v1794350071/site/krates_clientes_som.mp4" type="video/mp4"></video>
+ <div class="rv"><h2 class="cond">Quem já<br>veste Krates</h2>
+  <ul><li>Churras Express<span>Uniforme</span></li><li>Dxis Transportes<span>Uniforme</span></li><li>Heliston<span>Bordado</span></li><li>OPES<span>Bordado</span></li></ul>
+ </div>
+</div></section>
+
+<section class="sec" style="padding-top:20px"><div class="w">
+ <div class="sh rv"><h2 class="cond">Como funciona</h2></div>
+ <div class="passos">
+  <div class="ps"><b>1</b><h3>Escolha a peça</h3><p>Anote o código, a cor e as quantidades.</p></div>
+  <div class="ps"><b>2</b><h3>Mande a logo</h3><p>No WhatsApp. Foto ou print já serve.</p></div>
+  <div class="ps"><b>3</b><h3>Aprove a prévia</h3><p>Você vê como fica, paga o sinal e a produção começa.</p></div>
+  <div class="ps"><b>4</b><h3>Receba</h3><p>Em até 5 dias úteis. Retira em Guarulhos ou recebe em todo o Brasil.</p></div>
+ </div>
+</div></section>
+
+<section class="sec" id="kx-faq" style="padding-top:20px"><div class="w">
+ <div class="sh rv"><h2 class="cond">Dúvidas</h2></div>
+ <div class="faq">
+  <details><summary>Quanto custa?</summary><p>Depende da peça, da quantidade e de onde vai a logo. O bordado no peito já vem incluso, e quanto mais peças, menor o preço de cada uma. Chama no WhatsApp que passamos o valor na hora.</p></details>
+  <details><summary>Qual o pedido mínimo?</summary><p>No bordado, 3 peças, podendo misturar tamanhos. Para estampa colorida (DTF ou silk), a partir de 5 peças.</p></details>
+  <details><summary>Em quanto tempo fica pronto?</summary><p>Em até 5 dias úteis depois que você aprova a arte. Pedidos grandes têm o prazo combinado no orçamento.</p></details>
+  <details><summary>Como funciona o pagamento?</summary><p>Você paga um sinal para começar e o restante na retirada ou quando o pedido sai para entrega. Pix ou link de pagamento.</p></details>
+  <details><summary>Não tenho o arquivo da logo.</summary><p>Manda uma foto ou print. A gente redesenha para o bordado e te mostra a prévia antes de produzir.</p></details>
+  <details><summary>Dá para bordar um nome em cada peça?</summary><p>Dá. Nome, apelido ou função em cada peça do pedido.</p></details>
+  <details><summary>Vocês entregam fora de Guarulhos?</summary><p>Sim, enviamos para todo o Brasil. Em Guarulhos você também pode retirar.</p></details>
+ </div>
+</div></section>
+
+<section class="fim" id="kx-fim"><div class="w">
+ <h2 class="cond rv">Manda<br>a sua logo.</h2>
+ <p class="rv">A gente responde com a prévia e o preço. Sem compromisso.</p>
+ <a class="btn bwa" data-wa="Olá, Krates! Quero um orçamento com a logo da minha empresa." href="#"><svg class="wa"><use href="#kx-wa"/></svg>Chamar no WhatsApp</a>
+ <div class="contatos"><div><b>(11) 99589-9456</b>WhatsApp</div><div><b>@kratesbr</b>Instagram</div><div><b>Seg. a sex., 8h às 20h</b>Atendimento</div><div><b>Guarulhos/SP</b>Envio para todo o Brasil</div></div>
+</div></section>
+<footer><div class="w"><span>KRATES · Bordado e personalizados</span><span>RVC VENDAS LTDA · CNPJ 66.927.529/0001-63</span></div></footer>
+<div class="fixo esc" id="kx-fixo"><a class="btn bwa" data-wa="Olá, Krates! Quero um orçamento." href="#"><svg class="wa"><use href="#kx-wa"/></svg>Orçamento no WhatsApp</a></div>
+</div>
+
+<script>
+(function(){
+var kx=document.getElementById('kx');if(!kx||kx.dataset.on)return;kx.dataset.on=1;
+var FONE='5511995899456',IM='https://rvcvendas26-del.github.io/despacho/ks27/img/';
+var reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(i){return document.getElementById(i)}
+function wa(t){return 'https://wa.me/'+FONE+'?text='+encodeURIComponent(t)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+kx.querySelectorAll('[data-wa]').forEach(function(a){a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+var P=[
+ ['b','KR-B01','Boné Dad Hat com Sua Logo','Algodão lavado, aba curva','p_B01'],
+ ['b','KR-B02','Boné Trucker com Sua Logo','Frente estruturada, tela atrás','p_B02'],
+ ['b','KR-B03','Dad Hat Iniciais','Monograma de 2 letras','p_B03'],
+ ['b','KR-B04','Trucker Iniciais','Suas iniciais bordadas','p_B04'],
+ ['b','KR-B05','Linha Corrida & Frases','Run Club, 42K, 21K, Finisher','p_B05'],
+ ['c','KR-C01','Camiseta Algodão Prime','Malha premium, logo no peito','p_C01'],
+ ['c','KR-C02','Camiseta Oversized','Caimento amplo','p_C02'],
+ ['c','KR-C03','Camiseta Manga Longa','100% algodão','p_C03'],
+ ['c','KR-P01','Polo Piquet Masculina','Logo bordada no peito','p_P01'],
+ ['c','KR-P02','Polo Baby Look','Modelagem feminina','p_P02'],
+ ['m','KR-M01','Moletom Canguru','Capuz e bolso frontal','gpt_moletom'],
+ ['m','KR-M02','Moletom Careca','Gola redonda','gpt_moletom'],
+ ['t','KR-T01','Toalha Lavabo com Sua Logo','Kits de 3 e 5 · 30×45','raw_tlav'],
+ ['t','KR-T02','Toalha Rosto com Sua Logo','Kits de 3 e 5 · 50×80','raw_trosto'],
+ ['t','KR-T03','Lavabo com Iniciais','Monograma · 30×45','raw_toalha_ini'],
+ ['t','KR-T04','Rosto & Banho com Nome','Nome em letra cursiva','raw_banho_nome'],
+ ['t','KR-T05','Kit Casal','Monograma do casal + nomes','raw_casal'],
+ ['t','KR-T06','Toalhinha Academia com Nome','30×45 para treino','raw_academia'],
+ ['h','KR-T07','Linha Bordado Fixo','Lar doce lar, Paz e mais','raw_lar'],
+ ['h','KR-T08','Monograma com Guirlanda','Você escolhe a letra','raw_mono'],
+ ['h','KR-A01','Tapete com Iniciais','45×70, 100% algodão','raw_tapete'],
+ ['h','KR-A02','Tapete com Nome ou Logo','Família ou empresa','raw_tapnome']];
+var F=[['*','Todos'],['b','Bonés'],['c','Camisetas & Polos'],['m','Moletons'],['t','Toalhas'],['h','Casa & Tapetes']];
+var H=P.filter(function(p){return /^p_/.test(p[4])}),st=$('kx-stage'),dots=$('kx-dots'),hi=0;
+H.forEach(function(p,i){var im=new Image();im.alt=p[2];im.src=IM+p[4].replace('p_','h_')+'.webp';st.appendChild(im);dots.appendChild(document.createElement('i'))});
+function mostra(i){[].forEach.call(st.children,function(c,j){c.classList.toggle('on',j===i)});[].forEach.call(dots.children,function(c,j){c.classList.remove('on');if(j===i){void c.offsetWidth;c.classList.add('on')}});$('kx-now').textContent=H[i][1];$('kx-nm').textContent=H[i][2]}
+mostra(0);if(!reduz)setInterval(function(){hi=(hi+1)%H.length;mostra(hi)},3200);
+var ft=P.map(function(p){return '<span>'+esc(p[2])+' <b>'+p[1]+'</b></span>'}).join('');$('kx-fita').innerHTML=ft+ft;
+$('kx-grade').innerHTML=P.map(function(p,i){return '<article class="pd" data-c="'+p[0]+'" style="transition-delay:'+(i%4*.07)+'s"><div class="ft"><img loading="lazy" src="'+IM+p[4]+'.webp" alt="'+esc(p[2])+'"><span class="tag">'+p[1]+'</span><a class="pedir" target="_blank" rel="noopener" href="'+wa('Olá, Krates! Quero orçamento do '+p[1]+' ('+p[2]+').')+'"><svg><use href="#kx-wa"/></svg>Pedir '+p[1]+'</a></div><h3>'+esc(p[2])+'</h3><p>'+esc(p[3])+'</p></article>'}).join('');
+F.forEach(function(f,i){var b=document.createElement('button');b.type='button';b.textContent=f[1];b.setAttribute('aria-pressed',i?'false':'true');
+ b.onclick=function(){[].forEach.call($('kx-filtros').children,function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');
+  kx.querySelectorAll('.pd').forEach(function(d){var ok=f[0]==='*'||d.dataset.c===f[0];d.classList.toggle('esc',!ok);if(ok)d.classList.add('on')})};$('kx-filtros').appendChild(b)});
+var Q=[['kx-q1',[['Polo','polo piquet'],['Camiseta','camiseta'],['Moletom','moletom'],['Boné','boné'],['Toalha','toalha com logo'],['Outro','outro produto (vou explicar)']]],
+ ['kx-q2',[['3 a 9','3 a 9 peças'],['10 a 20','10 a 20 peças','mais pedido'],['21 a 50','21 a 50 peças'],['50+','mais de 50 peças','melhor preço']]],
+ ['kx-q3',[['Bordado','bordado','mais durável'],['Estampa','estampa colorida'],['Não sei','ainda não sei (quero indicação)']]]],e3=[];
+Q.forEach(function(q,qi){q[1].forEach(function(o){var b=document.createElement('button');b.type='button';b.className='op';b.setAttribute('aria-pressed','false');b.innerHTML=esc(o[0])+(o[2]?'<small>'+esc(o[2])+'</small>':'');
+ b.onclick=function(){[].forEach.call($(q[0]).children,function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');e3[qi]=o[1];atual()};$(q[0]).appendChild(b)})});
+function atual(){var n=e3.filter(Boolean).length;[].forEach.call($('kx-prog').children,function(c,i){c.classList.toggle('on',!!e3[i])});var b=$('kx-orcBtn');
+ if(n<3){b.setAttribute('aria-disabled','true');$('kx-orcTxt').textContent=n?'Falta '+(3-n)+(3-n>1?' opções':' opção'):'Escolha as 3 opções';return}
+ b.removeAttribute('aria-disabled');$('kx-orcTxt').textContent='Receber orçamento no WhatsApp';
+ b.href=wa('Olá, Krates! Quero um orçamento:\n• Peça: '+e3[0]+'\n• Quantidade: '+e3[1]+'\n• Logo: '+e3[2]+'\n\nVou mandar a logo aqui.')}
+kx.querySelectorAll('a[href^="#kx"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(!el)return;e.preventDefault();scrollTo({top:el.getBoundingClientRect().top+scrollY-70,behavior:reduz?'auto':'smooth'})})});
+var alvos=kx.querySelectorAll('.rv,.pd,.ps,.nums');
+function conta(el){var n=+el.dataset.n,p=el.dataset.p||'',t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1200);el.textContent=p+Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+if('IntersectionObserver' in window&&!reduz){
+ var ob=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('on');if(e.target.classList.contains('nums'))e.target.querySelectorAll('[data-n]').forEach(conta);ob.unobserve(e.target)})},{threshold:.12});
+ alvos.forEach(function(n){ob.observe(n)});
+ var vis=new Set(),fo=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?vis.add(e.target):vis.delete(e.target)});$('kx-fixo').classList.toggle('esc',vis.size>0)},{threshold:.05});
+ [$('kx-hero'),$('kx-orc'),$('kx-fim')].forEach(function(n){fo.observe(n)});
+}else{alvos.forEach(function(n){n.classList.add('on')});$('kx-fixo').classList.remove('esc')}
+var top=$('kx-top'),par=$('kx-par');
+addEventListener('scroll',function(){top.classList.toggle('sol',scrollY>20);if(!reduz&&par){var r=par.parentNode.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)par.style.transform='translateY('+(-(1-(r.top+r.height)/(innerHeight+r.height))*16)+'%)'}},{passive:true});
+})();
+</script>
