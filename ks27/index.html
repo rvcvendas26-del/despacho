@@ -422,7 +422,7 @@ malha($('kx-lat2'),'#F2D489',.35,30);
 kx.querySelectorAll('canvas[data-lat]').forEach(function(c){malha(c,'#F2D489',.3,18)});
 
 /* configurador */
-var PECAS=[{t:'Camiseta',img:'cfg_C01',x:68.6,y:87.3,fs:3.6,rot:0,v:'camiseta preta'},{t:'Polo',img:'cfg_P01',x:70.6,y:87.9,fs:3.6,rot:0,v:'polo azul-marinho'},{t:'Boné',img:'cfg_B03',x:60.5,y:31.6,fs:4.8,rot:-5,v:'boné dad hat azul-marinho'}];
+var PECAS=[{t:'Camiseta',img:'cfg_C01',x:68.6,y:87.3,fs:3.6,mw:24,rot:0,v:'camiseta preta'},{t:'Polo',img:'cfg_P01',x:70.6,y:87.9,fs:3.6,mw:24,rot:0,v:'polo azul-marinho'},{t:'Boné',img:'cfg_B03',x:59,y:31,fs:4.6,mw:17,rot:-6,v:'boné dad hat azul-marinho'}];
 var FONTES=[{t:'Clássica',c:'f1'},{t:'Moderna',c:'f2'},{t:'Assinatura',c:'f3'}];
 var CORES=[{t:'Branca',c1:'#ffffff',c2:'#d9d9de'},{t:'Dourada',c1:'#f4d78f',c2:'#b9862f'},{t:'Prata',c1:'#e9eaee',c2:'#9fa1a8'},{t:'Vermelha',c1:'#e0423a',c2:'#9e1f19'}];
 var S={p:0,f:0,c:0},emb=$('kx-emb'),pimg=$('kx-pimg'),prev=$('kx-prev'),nome=$('kx-nome');
@@ -433,7 +433,7 @@ function render(pulse){var p=PECAS[S.p],f=FONTES[S.f],c=CORES[S.c],txt=(nome.val
  if(pimg.dataset.k!==p.img){pimg.src=IM+p.img+'.webp';pimg.dataset.k=p.img}
  emb.className='emb '+f.c;emb.textContent=f.c==='f3'?txt:txt.toUpperCase();
  var len=Math.max(6,txt.length),fs=p.fs*Math.min(1,10/len);
- emb.style.left=p.x+'%';emb.style.top=p.y+'%';emb.style.setProperty('--fs',fs+'cqw');emb.style.setProperty('--rot',p.rot+'deg');emb.style.setProperty('--c1',c.c1);emb.style.setProperty('--c2',c.c2);
+ emb.style.left=p.x+'%';emb.style.transition='none';emb.style.setProperty('--fs',fs+'cqw');var ww=emb.getBoundingClientRect().width/Math.max(1,prev.getBoundingClientRect().width)*100;if(ww>p.mw)fs=fs*p.mw/ww;emb.style.transition='';emb.style.top=p.y+'%';emb.style.setProperty('--fs',fs+'cqw');emb.style.setProperty('--rot',p.rot+'deg');emb.style.setProperty('--c1',c.c1);emb.style.setProperty('--c2',c.c2);
  $('kx-cfgBtn').href=wa('Olá, Krates! Testei no site e quero assim:\n• Peça: '+p.v+'\n• Bordado: "'+txt+'"\n• Letra: '+f.t.toLowerCase()+'\n• Linha: '+c.t.toLowerCase()+'\n\nQuero um orçamento.');
  if(pulse&&!reduz){prev.classList.remove('pulse');void prev.offsetWidth;prev.classList.add('pulse')}}
 nome.addEventListener('input',function(){render(false)});render(false);
