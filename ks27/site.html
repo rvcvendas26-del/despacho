@@ -1,360 +1,230 @@
-<!-- KRATES · site 2027 (estilo catálogo: creme, preto, ouro, Pérsia) · fragmento para o GHL -->
+<!-- KRATES · site 2027 v2 (igual ao catálogo, mais ousado) · fragmento para o GHL -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 html,body{overflow-x:clip}
-#kx{--cr:#F3E6D4;--cr2:#EADBC4;--card:#FBF5EC;--ink:#141210;--mut:#6B5D4E;--gold:#B8893B;--gold2:#D9B26A;--wa:#1FA855;
- font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--cr);line-height:1.55;-webkit-font-smoothing:antialiased;
+#kx{--cr:#F3E6D4;--card:#FBF5EC;--ink:#141210;--mut:#6B5D4E;--gold:#B8893B;--gold2:#E0B868;--wa:#1FA855;
+ font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--cr);line-height:1.5;-webkit-font-smoothing:antialiased;
  width:100vw;margin-left:calc(50% - 50vw);overflow-x:clip;position:relative;text-align:left}
 #kx *,#kx *::before,#kx *::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
 #kx img{display:block;max-width:100%}
 #kx a{color:inherit;text-decoration:none}
 #kx button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-#kx :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
-#kx .w{max-width:1160px;margin:0 auto;padding:0 22px}
-#kx .se{font-family:Lora,Georgia,serif}
-#kx .grid{background-image:linear-gradient(rgba(20,18,16,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(20,18,16,.05) 1px,transparent 1px);background-size:34px 34px}
-#kx .s{padding:96px 0}
-#kx .eb{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
-#kx .eb::before{content:"";width:28px;height:1px;background:var(--gold)}
-#kx h2.t{font-family:Lora,serif;font-weight:700;font-size:clamp(32px,5vw,56px);line-height:1.04;letter-spacing:-.01em;margin:14px 0 14px}
-#kx h2.t i{font-style:italic;color:var(--gold)}
-#kx .lead{font-size:17px;color:#3b332b;max-width:620px}
-#kx .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:999px;font-weight:700;font-size:15px;letter-spacing:.02em;transition:transform .25s,box-shadow .25s,background .25s;position:relative;overflow:hidden}
+#kx :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#kx .w{max-width:1180px;margin:0 auto;padding:0 22px}
+#kx .grid{background-color:var(--cr);background-image:linear-gradient(rgba(20,18,16,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,18,16,.06) 1px,transparent 1px);background-size:36px 36px}
+#kx svg.wa{width:20px;height:20px;fill:currentColor;flex:none}
+#kx .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 30px;font-weight:800;font-size:14px;letter-spacing:.12em;text-transform:uppercase;transition:transform .2s;position:relative;overflow:hidden;border-radius:4px}
 #kx .btn:hover{transform:translateY(-2px)}
-#kx .bwa{background:var(--wa);color:#fff;box-shadow:0 10px 26px rgba(31,168,85,.35)}
-#kx .bink{background:var(--ink);color:var(--cr)}
-#kx .bline{border:1.5px solid var(--ink)}
-#kx .btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:kxsh 3.6s infinite}
-@keyframes kxsh{0%,60%{left:-60%}100%{left:130%}}
-#kx svg.wa{width:20px;height:20px;fill:currentColor}
+#kx .bwa{background:var(--wa);color:#fff}
+#kx .btn::after{content:"";position:absolute;inset:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:kxsh 3.2s infinite}
+@keyframes kxsh{0%,55%{left:-40%}100%{left:130%}}
 
-/* ===== abertura: corte de espada ===== */
-#kx .intro{position:fixed;inset:0;z-index:9999;pointer-events:none}
-#kx .intro .hf{position:absolute;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center}
-#kx .intro .a{clip-path:polygon(0 0,100% 0,100% 38%,0 62%);animation:kxa 1s cubic-bezier(.7,0,.2,1) 1.25s forwards}
-#kx .intro .b{clip-path:polygon(0 62%,100% 38%,100% 100%,0 100%);animation:kxb 1s cubic-bezier(.7,0,.2,1) 1.25s forwards}
-@keyframes kxa{to{transform:translate(-6%,-110%)}}
-@keyframes kxb{to{transform:translate(6%,110%)}}
-#kx .intro .k{width:96px;opacity:0;animation:kxk .7s .1s forwards}
-@keyframes kxk{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
-#kx .intro .cut{position:absolute;left:-10%;top:50%;width:120%;height:3px;background:linear-gradient(90deg,transparent,var(--gold2),#fff,var(--gold2),transparent);transform:rotate(-13deg) scaleX(0);transform-origin:left;box-shadow:0 0 24px var(--gold2);animation:kxc .45s cubic-bezier(.8,0,.2,1) .85s forwards,kxco .3s 1.3s forwards}
-@keyframes kxc{to{transform:rotate(-13deg) scaleX(1)}}
-@keyframes kxco{to{opacity:0}}
-#kx .intro.fim{display:none}
+#kx .capa{position:relative;height:100svh;min-height:640px;overflow:hidden;background:var(--cr)}
+#kx .capa .foto{position:absolute;inset:44% 0 0 0;background:url(https://rvcvendas26-del.github.io/despacho/ks27/img/gpt_capa.webp) center 62%/cover;transform:scale(1.15);animation:kxzoom 2.4s cubic-bezier(.2,.8,.2,1) .2s forwards}
+@keyframes kxzoom{to{transform:scale(1)}}
+#kx .capa .fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(243,230,212,1) 0%,rgba(243,230,212,1) 44%,rgba(243,230,212,0) 56%)}
+#kx .capa .tt{position:absolute;top:7vh;left:0;right:0;text-align:center;z-index:3}
+#kx .capa .k{height:clamp(70px,11vh,110px);margin:0 auto;opacity:0;animation:kxin .8s .2s forwards}
+#kx .capa h1{font-family:Lora;font-weight:700;font-size:clamp(60px,12vw,150px);letter-spacing:.14em;line-height:1;margin-top:8px;padding-left:.14em;position:relative;display:inline-block}
+#kx .capa h1 .l{display:inline-block;opacity:0;transform:translateY(40px);animation:kxl .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes kxl{to{opacity:1;transform:none}}
+#kx .capa h1 .slash{position:absolute;left:-6%;top:52%;width:112%;height:4px;background:linear-gradient(90deg,transparent,var(--gold2),#fff8e6,var(--gold2),transparent);box-shadow:0 0 18px var(--gold2);transform:rotate(-8deg) scaleX(0);transform-origin:left;animation:kxslash .5s cubic-bezier(.8,0,.2,1) 1.35s forwards,kxfade .5s 1.95s forwards}
+@keyframes kxslash{to{transform:rotate(-8deg) scaleX(1)}}
+@keyframes kxfade{to{opacity:0}}
+#kx .capa .sub{font-size:clamp(11px,1.3vw,15px);letter-spacing:.42em;font-weight:700;color:var(--mut);margin-top:10px;opacity:0;animation:kxin .8s 1.2s forwards}
+#kx .capa .rule{width:120px;height:1px;background:var(--gold);margin:18px auto 0;transform:scaleX(0);animation:kxrule .8s 1.4s forwards}
+@keyframes kxrule{to{transform:scaleX(1)}}
+#kx .capa .ano{font-size:13px;letter-spacing:.5em;font-weight:700;color:var(--mut);margin-top:14px;opacity:0;animation:kxin .8s 1.6s forwards}
+@keyframes kxin{to{opacity:1}}
+#kx .capa .bar{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--ink);color:var(--cr);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px max(22px,calc((100vw - 1180px)/2 + 22px));transform:translateY(100%);animation:kxbar .8s cubic-bezier(.2,.8,.2,1) 1.8s forwards}
+@keyframes kxbar{to{transform:none}}
+#kx .capa .bar .lin{font-family:Lora;font-size:clamp(14px,1.6vw,20px);font-weight:600}
+#kx .capa .bar .lin b{color:var(--gold2);margin:0 8px}
+@media(max-width:760px){#kx .capa .bar{flex-direction:column;align-items:stretch;text-align:center}#kx .capa .bar .btn{width:100%}#kx .capa .bar .lin{font-size:13px;line-height:1.7}#kx .capa .bar .lin b{margin:0 4px}#kx .capa .foto{inset:40% 0 0 0;background-size:cover;background-repeat:no-repeat;background-position:center bottom}}
 
-/* ===== topo ===== */
-#kx .top{position:absolute;top:0;left:0;right:0;z-index:20;padding:18px 0}
-#kx .top .w{display:flex;align-items:center;justify-content:space-between}
-#kx .logo{display:flex;align-items:center;gap:10px;font-family:Lora;font-weight:700;font-size:22px;letter-spacing:.24em}
-#kx .logo img{height:34px}
-#kx .top nav{display:flex;gap:26px;font-size:13px;font-weight:600;letter-spacing:.06em}
-#kx .top nav a{position:relative}
-#kx .top nav a::after{content:"";position:absolute;left:0;bottom:-4px;height:1px;width:0;background:var(--gold);transition:width .3s}
-#kx .top nav a:hover::after{width:100%}
-@media(max-width:860px){#kx .top nav{display:none}}
+#kx .head{background:var(--ink);color:var(--cr);position:relative;overflow:hidden}
+#kx .head .w{display:flex;align-items:center;justify-content:space-between;min-height:96px;gap:16px}
+#kx .head h2{font-family:Lora;font-weight:700;font-size:clamp(26px,4vw,46px);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+#kx .head h2 small{font-family:Montserrat;font-size:12px;letter-spacing:.32em;color:#d9c3a3;font-weight:700}
+#kx .head img{height:48px}
+#kx .head::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+#kx .head.on::after{transform:scaleX(1)}
+#kx .head h2{opacity:0;transform:translateX(-30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+#kx .head img{opacity:0;transform:translateX(30px) rotate(-20deg);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+#kx .head.on h2,#kx .head.on img{opacity:1;transform:none}
 
-/* ===== hero ===== */
-#kx .hero{position:relative;min-height:100svh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:40px;padding:110px 0 70px;overflow:hidden}
-#kx .hero .bgk{position:absolute;right:-6%;top:6%;width:56%;opacity:.05;pointer-events:none}
-#kx .hero h1{font-family:Lora;font-weight:700;font-size:clamp(44px,7.4vw,96px);line-height:.98;letter-spacing:-.015em}
-#kx .hero h1 i{font-style:italic;color:var(--gold)}
-#kx .hero h1 .ln{display:block;overflow:hidden}
-#kx .hero h1 .ln span{display:inline-block;transform:translateY(110%);animation:kxup .9s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes kxup{to{transform:none}}
-#kx .hero p.sub{font-size:18px;color:#3b332b;margin:22px 0 30px;max-width:520px}
-#kx .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-#kx .hero .tr{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mut)}
-#kx .hero .tr span::before{content:"✦ ";color:var(--gold)}
-#kx .ph{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 40px 80px -30px rgba(20,18,16,.55);transform:rotate(1.5deg)}
-#kx .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);animation:kxz 2.2s cubic-bezier(.2,.8,.2,1) 1.4s forwards}
-@keyframes kxz{to{transform:scale(1)}}
-#kx .ph .sh{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,240,210,.35) 50%,transparent 60%);transform:translateX(-100%);animation:kxsl 1.6s 2.2s ease-out forwards}
-@keyframes kxsl{to{transform:translateX(100%)}}
-#kx .badge{position:absolute;left:-26px;bottom:34px;background:var(--ink);color:var(--cr);border-radius:16px;padding:16px 20px;box-shadow:0 20px 40px rgba(0,0,0,.25);animation:kxfl 5s ease-in-out infinite}
-#kx .badge b{font-family:Lora;font-size:30px;display:block;line-height:1;color:var(--gold2)}
-#kx .badge span{font-size:12px;letter-spacing:.08em}
-@keyframes kxfl{50%{transform:translateY(-10px)}}
-@media(max-width:860px){#kx .hero{grid-template-columns:1fr;padding-top:96px;gap:34px}#kx .badge{left:12px}}
+#kx .pg{padding:56px 0 70px}
 
-/* ===== faixa ===== */
-#kx .mq{background:var(--ink);color:var(--cr);overflow:hidden;white-space:nowrap;padding:18px 0;border-block:1px solid var(--gold)}
-#kx .mq div{display:inline-flex;gap:46px;animation:kxmq 28s linear infinite;font-family:Lora;font-size:22px;font-style:italic}
-#kx .mq b{color:var(--gold2);font-style:normal}
-@keyframes kxmq{to{transform:translateX(-50%)}}
+#kx .ban{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin-bottom:34px}
+#kx .ban.inv .im{order:2}
+#kx .ban .im{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:1/1;box-shadow:0 30px 60px -28px rgba(20,18,16,.55);clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
+#kx .ban.on .im{clip-path:inset(0 0 0 0)}
+#kx .ban .im img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.8s cubic-bezier(.2,.8,.2,1)}
+#kx .ban.on .im img{transform:scale(1)}
+#kx .ban h3{font-family:Lora;font-weight:700;font-size:clamp(34px,4.6vw,60px);line-height:1.02;margin-bottom:16px}
+#kx .ban h3 i{color:var(--gold)}
+#kx .ban p{font-size:17px;color:#3b332b;max-width:520px}
+#kx .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+#kx .chip{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;border:1.5px solid var(--ink);padding:8px 14px;border-radius:999px}
+@media(max-width:860px){#kx .ban{grid-template-columns:1fr;gap:24px}#kx .ban.inv .im{order:0}}
 
-/* ===== números ===== */
-#kx .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:-1px}
-#kx .num{background:var(--card);border-radius:18px;padding:26px 22px;border:1px solid rgba(20,18,16,.08)}
-#kx .num b{font-family:Lora;font-size:44px;line-height:1;display:block}
-#kx .num span{font-size:13px;color:var(--mut);font-weight:600}
-@media(max-width:860px){#kx .nums{grid-template-columns:1fr 1fr}}
+#kx .cards{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:18px;max-width:calc(var(--n) * 290px)}
+@media(max-width:1000px){#kx .cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){#kx .cards{grid-template-columns:1fr 1fr;gap:12px}#kx .cd h4{font-size:17px}#kx .cd .in{padding:12px}#kx .cd a{font-size:10px;height:42px}}
+#kx .cd{background:var(--card);border-radius:6px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.07);display:flex;flex-direction:column;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+#kx .cd.on{opacity:1;transform:none}
+#kx .cd:hover{box-shadow:0 28px 50px -22px rgba(20,18,16,.5)}
+#kx .cd .ft{aspect-ratio:4/5;overflow:hidden;position:relative;background:#e9e9e9}
+#kx .cd .ft img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+#kx .cd:hover .ft img{transform:scale(1.08)}
+#kx .cd .in{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
+#kx .code{align-self:flex-start;background:var(--ink);color:var(--cr);font-weight:900;font-size:12px;letter-spacing:.2em;padding:6px 11px;border-radius:3px;margin-bottom:12px}
+#kx .cd h4{font-family:Lora;font-size:21px;line-height:1.18;margin-bottom:6px}
+#kx .cd p{font-size:14px;color:#3b332b;flex:1}
+#kx .cd a{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border:1.5px solid var(--ink);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:background .25s,color .25s,border-color .25s;border-radius:4px}
+#kx .cd a:hover{background:var(--wa);border-color:var(--wa);color:#fff}
+#kx .cd a svg{width:16px;height:16px;fill:currentColor}
 
-/* ===== orçamento ===== */
-#kx .orc{background:var(--ink);color:var(--cr);border-radius:28px;padding:40px;margin-top:34px;position:relative;overflow:hidden}
-#kx .orc::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 90% -10%,rgba(217,178,106,.22),transparent 70%)}
-#kx .orc>*{position:relative}
-#kx .eta{height:6px;border-radius:9px;background:rgba(243,230,212,.15);overflow:hidden;margin-bottom:8px}
-#kx .eta i{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s}
-#kx .etx{font-size:12px;letter-spacing:.16em;color:var(--gold2);font-weight:700}
-#kx .q{margin-top:26px}
-#kx .q h3{font-family:Lora;font-size:22px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
-#kx .q h3 em{font-style:normal;width:32px;height:32px;border-radius:50%;border:1px solid var(--gold2);display:grid;place-items:center;font-size:15px;color:var(--gold2)}
-#kx .ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-#kx .op{border:1px solid rgba(243,230,212,.22);border-radius:14px;padding:12px;text-align:center;font-weight:700;font-size:14px;transition:.25s;background:rgba(243,230,212,.04)}
-#kx .op img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;margin-bottom:8px}
-#kx .op small{display:block;font-weight:500;font-size:11px;color:#cdb898;margin-top:2px}
+#kx .div{display:flex;align-items:center;justify-content:center;gap:18px;padding:40px 0 0;color:var(--gold)}
+#kx .div i{height:1px;flex:1;max-width:260px;background:currentColor;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+#kx .div i:first-child{transform-origin:right}#kx .div i:last-child{transform-origin:left}
+#kx .div.on i{transform:scaleX(1)}
+#kx .div img{width:54px;opacity:0;transform:rotate(-90deg) scale(.6);transition:opacity .8s .3s,transform .8s .3s cubic-bezier(.2,.8,.2,1)}
+#kx .div.on img{opacity:1;transform:none}
+
+#kx .sobre .im{aspect-ratio:3/2}
+#kx .feats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:10px}
+#kx .ft4{border-top:3px solid var(--ink);padding-top:14px}
+#kx .ft4 b{font-family:Lora;font-size:34px;display:block;line-height:1.05}
+#kx .ft4 span{font-size:14px;color:#3b332b}
+#kx .cli{margin-top:36px;background:var(--ink);color:var(--cr);padding:22px 26px;border-radius:6px;display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap}
+#kx .cli small{font-size:11px;letter-spacing:.3em;font-weight:800;color:#d9c3a3}
+#kx .cli span{font-family:Lora;font-size:22px}
+@media(max-width:860px){#kx .feats{grid-template-columns:1fr 1fr}}
+
+#kx .orc{background:var(--ink);color:var(--cr);border-radius:6px;padding:40px;position:relative;overflow:hidden}
+#kx .orc .bgk{position:absolute;right:-40px;bottom:-60px;width:320px;opacity:.06}
+#kx .orc h3{font-family:Lora;font-size:clamp(28px,3.4vw,42px);margin-bottom:6px}
+#kx .orc .lt{color:#cdb898;font-size:15px}
+#kx .eta{height:4px;background:rgba(243,230,212,.15);margin:26px 0 6px}
+#kx .eta i{display:block;height:100%;width:var(--p,0%);background:var(--gold2);transition:width .5s}
+#kx .etx{font-size:11px;letter-spacing:.24em;color:var(--gold2);font-weight:800}
+#kx .q{margin-top:24px}
+#kx .q h4{font-family:Lora;font-size:22px;margin-bottom:12px}
+#kx .q h4 em{font-style:normal;color:var(--gold2);margin-right:10px}
+#kx .ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+#kx .op{border:1px solid rgba(243,230,212,.25);border-radius:4px;padding:10px;text-align:center;font-weight:800;font-size:13px;transition:.2s}
+#kx .op img{width:100%;aspect-ratio:4/5;object-fit:cover;margin-bottom:8px;border-radius:2px}
+#kx .op small{display:block;font-weight:600;font-size:11px;color:#cdb898;margin-top:2px}
 #kx .op:hover{border-color:var(--gold2)}
-#kx .op[aria-pressed=true]{background:var(--cr);color:var(--ink);border-color:var(--cr)}
+#kx .op[aria-pressed=true]{background:var(--cr);color:var(--ink)}
 #kx .op[aria-pressed=true] small{color:var(--mut)}
 #kx .orc .bwa{margin-top:28px;width:100%}
-#kx .orc .bwa[aria-disabled=true]{background:#3a352f;box-shadow:none;pointer-events:none;color:#9c8f7d}
-#kx .orc .ps{font-size:13px;color:#cdb898;margin-top:12px;text-align:center}
-@media(max-width:600px){#kx .orc{padding:26px 18px}}
+#kx .orc .bwa[aria-disabled=true]{background:#3a352f;color:#9c8f7d;pointer-events:none}
+#kx .orc .bwa[aria-disabled=true]::after{display:none}
+@media(max-width:600px){#kx .orc{padding:26px 16px}}
 
-/* ===== coleções ===== */
-#kx .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 26px}
-#kx .tab{padding:11px 20px;border-radius:999px;border:1.5px solid var(--ink);font-weight:700;font-size:13px;letter-spacing:.04em;transition:.25s}
-#kx .tab[aria-selected=true]{background:var(--ink);color:var(--cr)}
-#kx .col{display:none}
-#kx .col.on{display:block;animation:kxin .6s cubic-bezier(.2,.8,.2,1)}
-@keyframes kxin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-#kx .ban{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;margin-bottom:26px}
-#kx .ban .im{border-radius:22px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 30px 60px -30px rgba(20,18,16,.5)}
-#kx .ban .im img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
-#kx .ban:hover .im img{transform:scale(1.05)}
-#kx .ban h3{font-family:Lora;font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin-bottom:12px}
-#kx .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-#kx .chip{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--ink);border-radius:999px;padding:6px 12px}
-@media(max-width:860px){#kx .ban{grid-template-columns:1fr}}
-#kx .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
-#kx .cd{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid rgba(20,18,16,.07);transition:transform .35s,box-shadow .35s;transform-style:preserve-3d}
-#kx .cd:hover{box-shadow:0 26px 50px -24px rgba(20,18,16,.45)}
-#kx .cd .ft{aspect-ratio:4/5;overflow:hidden;position:relative}
-#kx .cd .ft img{width:100%;height:100%;object-fit:cover;transition:transform .9s}
-#kx .cd:hover .ft img{transform:scale(1.07)}
-#kx .cd .code{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--cr);font-weight:800;font-size:11px;letter-spacing:.16em;padding:6px 10px;border-radius:6px}
-#kx .cd .in{padding:16px 16px 18px}
-#kx .cd h4{font-family:Lora;font-size:19px;line-height:1.2;margin-bottom:6px}
-#kx .cd p{font-size:13.5px;color:#3b332b;min-height:42px}
-#kx .cd a{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:999px;background:var(--ink);color:var(--cr);font-weight:700;font-size:13px;transition:background .25s}
-#kx .cd a:hover{background:var(--wa)}
-#kx .cd a svg{width:16px;height:16px;fill:currentColor}
-#kx .dl{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:34px;background:var(--card);border:1px dashed var(--gold);border-radius:18px;padding:22px 26px}
-#kx .dl b{font-family:Lora;font-size:22px}
-
-/* ===== bordado ===== */
-#kx .bord{position:relative;color:var(--cr);overflow:hidden;min-height:620px;display:flex;align-items:center}
-#kx .bord .bg{position:absolute;inset:-12% 0;background:url(https://rvcvendas26-del.github.io/despacho/ks27/img/gpt_bordadeira.webp) center/cover;will-change:transform}
-#kx .bord::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,18,16,.92) 0%,rgba(20,18,16,.7) 45%,rgba(20,18,16,.15) 100%)}
-#kx .bord .w{position:relative;z-index:2;width:100%}
-#kx .bord h2.t{color:var(--cr);max-width:560px}
-#kx .bord .lead{color:#e2d2bb}
-#kx .stitch{width:min(520px,100%);margin-top:26px}
-#kx .stitch path{fill:none;stroke:var(--gold2);stroke-width:2.2;stroke-dasharray:7 7;stroke-dashoffset:0}
-#kx .stitch .dr{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.6s ease}
-#kx .bord.on .stitch .dr{stroke-dashoffset:0}
-#kx .bf{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:620px;margin-top:30px}
-#kx .bf div{border-top:1px solid rgba(243,230,212,.35);padding-top:12px;font-size:14px}
-#kx .bf b{display:block;font-family:Lora;font-size:22px;color:var(--gold2)}
-
-/* ===== comparativo ===== */
-#kx .cmp{margin-top:30px;border-radius:22px;overflow:hidden;border:1px solid rgba(20,18,16,.1);background:var(--card)}
-#kx .cmp .l{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-top:1px solid rgba(20,18,16,.08)}
-#kx .cmp .l:first-child{border:0;background:var(--ink);color:var(--cr);font-family:Lora;font-size:18px}
-#kx .cmp .l span{padding:16px 18px;font-size:14.5px}
-#kx .cmp .l span:nth-child(2){font-weight:700;background:rgba(184,137,59,.1)}
-#kx .cmp .l:first-child span:nth-child(2){background:var(--gold);color:var(--ink)}
-#kx .cmp .l span:nth-child(3){color:var(--mut)}
-#kx .cmp .l:first-child span:nth-child(3){color:#cdb898}
-@media(max-width:600px){#kx .cmp .l span{padding:12px 10px;font-size:13px}}
-
-/* ===== clientes ===== */
-#kx .vid{position:relative;border-radius:24px;overflow:hidden;margin-top:30px;aspect-ratio:16/9;background:#000;max-width:900px}
-#kx .vid video{width:100%;height:100%;object-fit:cover}
-#kx .som{position:absolute;right:16px;bottom:16px;background:var(--cr);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:700;font-size:13px}
-#kx .cli{display:flex;flex-wrap:wrap;gap:12px 34px;margin-top:26px;font-family:Lora;font-size:24px;font-weight:600}
-#kx .cli span{opacity:.85}
-
-/* ===== passos ===== */
-#kx .passos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px;counter-reset:p}
-#kx .pa{background:var(--card);border-radius:20px;padding:26px 22px;border:1px solid rgba(20,18,16,.08);position:relative;overflow:hidden}
-#kx .pa .n{font-family:Lora;font-size:64px;line-height:1;color:var(--gold);opacity:.9}
-#kx .pa h3{font-family:Lora;font-size:21px;margin:10px 0 6px}
-#kx .pa p{font-size:14px;color:#3b332b}
-@media(max-width:860px){#kx .passos{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){#kx .passos{grid-template-columns:1fr}}
-
-/* ===== garantia / faq ===== */
-#kx .gar{display:flex;gap:22px;align-items:center;background:var(--ink);color:var(--cr);border-radius:22px;padding:28px 30px}
-#kx .gar svg{width:56px;height:56px;flex:none;fill:none;stroke:var(--gold2);stroke-width:2}
-#kx .gar h3{font-family:Lora;font-size:24px;margin-bottom:4px}
-#kx .gar p{color:#e2d2bb;font-size:15px}
-#kx .faq{margin-top:26px;max-width:860px}
-#kx details{border-bottom:1px solid rgba(20,18,16,.14);padding:18px 0}
-#kx summary{font-family:Lora;font-size:20px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
-#kx summary::after{content:"+";color:var(--gold);font-size:26px;line-height:1;transition:transform .3s}
-#kx details[open] summary::after{transform:rotate(45deg)}
-#kx details p{margin-top:10px;color:#3b332b;font-size:15.5px}
-
-/* ===== fim ===== */
-#kx .fim{background:var(--ink);color:var(--cr);text-align:center;padding:110px 0 90px;position:relative;overflow:hidden}
-#kx .fim .sw{position:absolute;width:420px;opacity:.06;left:50%;top:50%;transform:translate(-50%,-50%)}
-#kx .fim h2.t{color:var(--cr)}
-#kx .fim .lead{color:#e2d2bb;margin:0 auto 30px}
-#kx footer{background:#0c0b0a;color:#bfae95;font-size:12.5px;padding:26px 0 100px}
-#kx footer .w{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
-#kx .fixo{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;transition:transform .35s}
-#kx .fixo .btn{width:100%}
-#kx .fixo.esc{transform:translateY(140%)}
-@media(min-width:861px){#kx .fixo{left:auto;right:24px;bottom:24px}#kx .fixo .btn{width:auto}}
-
-/* ===== aparições ===== */
-#kx .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
-#kx .rv.on{opacity:1;transform:none}
-#kx .rv.d1{transition-delay:.1s}#kx .rv.d2{transition-delay:.2s}#kx .rv.d3{transition-delay:.3s}
-@media(prefers-reduced-motion:reduce){#kx .rv{opacity:1;transform:none;transition:none}#kx .intro{display:none}#kx *{animation:none!important}#kx .hero h1 .ln span{transform:none}#kx .ph img{transform:none}}
+#kx .fim{background:var(--ink);color:var(--cr);padding:90px 0 60px;text-align:center}
+#kx .fim .k{height:90px;margin:0 auto}
+#kx .fim .nm{font-family:Lora;font-weight:700;font-size:clamp(40px,6vw,70px);letter-spacing:.14em;margin-top:6px}
+#kx .fim h3{font-family:Lora;font-size:clamp(26px,3vw,36px);margin:30px 0}
+#kx .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:left}
+#kx .st{border:1px solid rgba(243,230,212,.25);border-radius:6px;padding:24px;opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+#kx .st.on{opacity:1;transform:none}
+#kx .st b{font-family:Lora;font-size:52px;color:var(--gold2);line-height:1}
+#kx .st h4{font-family:Lora;font-size:21px;margin:10px 0 6px}
+#kx .st p{font-size:14px;color:#e2d2bb}
+#kx .cbox{margin-top:34px;background:var(--cr);color:var(--ink);border-radius:6px;padding:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:left}
+#kx .cbox small{font-size:11px;letter-spacing:.26em;font-weight:800;color:var(--mut)}
+#kx .cbox div div{font-family:Lora;font-size:20px;font-weight:700;margin-top:4px}
+#kx .fim .bwa{margin-top:34px;height:64px;padding:0 42px;font-size:15px}
+#kx .fim .dl{display:inline-block;margin-top:18px;color:#cdb898;font-size:13px;letter-spacing:.1em;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:860px){#kx .steps,#kx .cbox{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){#kx .steps,#kx .cbox{grid-template-columns:1fr}}
+#kx footer{background:#0c0b0a;color:#bfae95;font-size:12px;padding:22px 0 96px}
+#kx footer .w{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+#kx .fixo{position:fixed;right:20px;bottom:20px;z-index:60;transition:transform .35s,opacity .35s}
+#kx .fixo.esc{transform:translateY(150%);opacity:0}
+#kx .fixo .btn{box-shadow:0 14px 30px rgba(0,0,0,.3)}
+@media(max-width:760px){#kx .fixo{left:12px;right:12px;bottom:12px}#kx .fixo .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){#kx *{animation:none!important;transition:none!important}#kx .capa .foto{transform:none}#kx .capa .k,#kx .capa .sub,#kx .capa .ano,#kx .capa h1 .l{opacity:1;transform:none}#kx .capa .rule,#kx .capa .bar{transform:none}#kx .capa h1 .slash{display:none}#kx .cd,#kx .st,#kx .head h2,#kx .head img{opacity:1;transform:none}#kx .ban .im{clip-path:none}#kx .div i{transform:none}#kx .div img{opacity:1;transform:none}}
 </style>
 
 <div id="kx">
-<svg width="0" height="0" style="position:absolute"><symbol id="kx-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="kx-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></symbol>
+</svg>
 
-<div class="intro" id="kx-intro" aria-hidden="true">
- <div class="hf a"><img class="k" src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_cream.png" alt=""></div>
- <div class="hf b"><img class="k" src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_cream.png" alt=""></div>
- <i class="cut"></i>
-</div>
-
-<header class="top"><div class="w">
- <a class="logo" href="#kx"><img src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_black.png" alt="">KRATES</a>
- <nav><a href="#kx-col">Produtos</a><a href="#kx-orc">Orçamento</a><a href="#kx-bord">Bordado</a><a href="#kx-cli">Clientes</a><a href="#kx-faq">Dúvidas</a></nav>
-</div></header>
-
-<section class="grid" id="kx-hero"><div class="w hero">
- <img class="bgk" src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_black.png" alt="">
- <div>
-  <span class="eb">Fábrica própria · Guarulhos/SP</span>
-  <h1 style="margin-top:18px"><span class="ln"><span style="animation-delay:1.7s">Sua marca</span></span><span class="ln"><span style="animation-delay:1.85s"><i>bordada</i> com</span></span><span class="ln"><span style="animation-delay:2s">acabamento</span></span><span class="ln"><span style="animation-delay:2.15s">de verdade.</span></span></h1>
-  <p class="sub rv d2">Bonés, camisetas, polos, moletons e toalhas com a sua logo, o seu nome ou as suas iniciais. Você aprova a arte antes de bordar.</p>
-  <div class="cta rv d3">
-   <a class="btn bwa" href="#kx-orc" id="kx-heroBtn"><svg class="wa"><use href="#kx-wa"/></svg>Fazer orçamento</a>
-   <a class="btn bline" href="#kx-col">Ver produtos</a>
-  </div>
-  <div class="tr rv d3"><span>Bordado incluso</span><span>Arte aprovada antes</span><span>Nota fiscal</span></div>
+<section class="capa" id="kx-capa">
+ <div class="foto"></div><div class="fade"></div>
+ <div class="tt">
+  <img class="k" src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_black.png" alt="">
+  <h1 aria-label="KRATES"><span class="l" style="animation-delay:.45s">K</span><span class="l" style="animation-delay:.53s">R</span><span class="l" style="animation-delay:.61s">A</span><span class="l" style="animation-delay:.69s">T</span><span class="l" style="animation-delay:.77s">E</span><span class="l" style="animation-delay:.85s">S</span><i class="slash"></i></h1>
+  <div class="sub">PERSONALIZADOS COM BORDADO</div>
+  <div class="rule"></div>
+  <div class="ano">FÁBRICA PRÓPRIA · GUARULHOS/SP</div>
  </div>
- <div class="rv d1" style="position:relative">
-  <div class="ph"><img src="https://rvcvendas26-del.github.io/despacho/ks27/img/gpt_capa.webp" alt="Boné, polo e toalhas com logo bordada"><i class="sh"></i></div>
-  <div class="badge"><b>5 dias</b><span>úteis para ficar pronto</span></div>
+ <div class="bar">
+  <div class="lin">Bonés<b>·</b>Camisetas<b>·</b>Polos<b>·</b>Moletons<b>·</b>Toalhas<b>·</b>Tapetes</div>
+  <a class="btn bwa" href="#kx-orc"><svg class="wa"><use href="#kx-wa"/></svg>Fazer orçamento</a>
  </div>
+</section>
+
+<div class="head"><div class="w"><h2>A Krates<small>QUEM SOMOS</small></h2><img src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_cream.png" alt=""></div></div>
+<section class="pg grid"><div class="w">
+ <div class="sobre ban">
+  <div class="im"><img loading="lazy" src="https://rvcvendas26-del.github.io/despacho/ks27/img/gpt_bordadeira.webp" alt="Bordadeira bordando logo"></div>
+  <div><h3>Sua marca bordada com acabamento de verdade.</h3><p>Bordamos na nossa própria máquina, em Guarulhos. Você aprova a arte antes, a gente confere peça por peça e envia para todo o Brasil.</p></div>
+ </div>
+ <div class="feats">
+  <div class="ft4"><b>Bordado</b><span>Linha com relevo que dura lavagem após lavagem.</span></div>
+  <div class="ft4"><b>3 peças</b><span>Já é pedido. Quanto mais peças, menor o preço.</span></div>
+  <div class="ft4"><b>5 dias</b><span>Úteis para ficar pronto depois da arte aprovada.</span></div>
+  <div class="ft4"><b>NF</b><span>Nota fiscal em todos os pedidos.</span></div>
+ </div>
+ <div class="cli"><small>QUEM JÁ VESTE KRATES</small><span>Churras Express</span><span>Dxis Transportes</span><span>Heliston</span><span>OPES</span></div>
 </div></section>
 
-<div class="mq" aria-hidden="true"><div>
- <span>Bonés</span><b>✦</b><span>Camisetas</span><b>✦</b><span>Polos</span><b>✦</b><span>Moletons</span><b>✦</b><span>Toalhas</span><b>✦</b><span>Tapetes</span><b>✦</b><span>Bordado de verdade</span><b>✦</b>
- <span>Bonés</span><b>✦</b><span>Camisetas</span><b>✦</b><span>Polos</span><b>✦</b><span>Moletons</span><b>✦</b><span>Toalhas</span><b>✦</b><span>Tapetes</span><b>✦</b><span>Bordado de verdade</span><b>✦</b>
-</div></div>
-
-<section class="grid" style="padding:46px 0 0"><div class="w">
- <div class="nums">
-  <div class="num rv"><b data-n="3">0</b><span>peças já é pedido</span></div>
-  <div class="num rv d1"><b data-n="10" data-p="+">0</b><span>pedidos por dia saem daqui</span></div>
-  <div class="num rv d2"><b data-n="100" data-s="%">0</b><span>arte aprovada antes</span></div>
-  <div class="num rv d3"><b>NF</b><span>em todos os pedidos</span></div>
- </div>
-</div></section>
-
-<section class="s grid" id="kx-orc"><div class="w">
- <span class="eb rv">Orçamento em 3 toques</span>
- <h2 class="t rv">Monte o pedido. <i>A gente responde.</i></h2>
- <p class="lead rv">Escolha abaixo e o WhatsApp abre com tudo preenchido. Sem cadastro, sem formulário.</p>
- <div class="orc rv">
+<div class="head" id="kx-orc"><div class="w"><h2>Orçamento<small>EM 3 TOQUES</small></h2><img src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_cream.png" alt=""></div></div>
+<section class="pg grid" id="kx-orcpg"><div class="w">
+ <div class="orc">
+  <img class="bgk" src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_cream.png" alt="">
+  <h3>Monte o pedido. A gente responde.</h3>
+  <p class="lt">Escolha abaixo e o WhatsApp abre com tudo preenchido. Sem cadastro, sem formulário.</p>
   <div class="eta"><i id="kx-bar"></i></div><div class="etx" id="kx-etaTxt">0 DE 3</div>
-  <div class="q"><h3><em>1</em>Qual peça?</h3><div class="ops" id="kx-q1"></div></div>
-  <div class="q"><h3><em>2</em>Quantas peças?</h3><div class="ops" id="kx-q2"></div></div>
-  <div class="q"><h3><em>3</em>Como vai a logo?</h3><div class="ops" id="kx-q3"></div></div>
+  <div class="q"><h4><em>1</em>Qual peça?</h4><div class="ops" id="kx-q1"></div></div>
+  <div class="q"><h4><em>2</em>Quantas peças?</h4><div class="ops" id="kx-q2"></div></div>
+  <div class="q"><h4><em>3</em>Como vai a logo?</h4><div class="ops" id="kx-q3"></div></div>
   <a class="btn bwa" id="kx-orcBtn" aria-disabled="true" href="#" target="_blank" rel="noopener"><svg class="wa"><use href="#kx-wa"/></svg><span id="kx-orcTxt">Escolha as 3 opções</span></a>
-  <p class="ps">Depois é só mandar a logo (foto ou print serve). Quanto mais peças, menor o preço de cada uma.</p>
  </div>
 </div></section>
 
-<section class="s" id="kx-col" style="padding-top:40px"><div class="w">
- <span class="eb rv">Coleções</span>
- <h2 class="t rv">O que a gente <i>borda.</i></h2>
- <p class="lead rv">Cada produto tem um código. Clique em “Pedir” e o WhatsApp abre com o código certinho.</p>
- <div class="tabs rv" role="tablist" id="kx-tabs"></div>
- <div id="kx-cols"></div>
- <div class="dl rv"><div><b>Catálogo completo em PDF</b><div style="font-size:14px;color:var(--mut)">Todos os produtos, códigos e cores para baixar e compartilhar.</div></div><a class="btn bink" href="https://rvcvendas26-del.github.io/despacho/ks27/Catalogo-Krates-2027.pdf" target="_blank" rel="noopener">Baixar catálogo</a></div>
-</div></section>
+<div id="kx-cols"></div>
 
-<section class="bord" id="kx-bord"><div class="bg" id="kx-bordbg"></div><div class="w">
- <span class="eb" style="color:#cdb898">Feito aqui</span>
- <h2 class="t">Bordado na nossa máquina, <i>ponto por ponto.</i></h2>
- <p class="lead">Nada de tinta que descasca. A sua logo é bordada em linha, com relevo, e conferida peça por peça antes de sair.</p>
- <svg class="stitch" viewBox="0 0 520 60"><path class="dr" d="M2 40 C 90 0, 160 70, 250 30 S 420 0, 518 34"/></svg>
- <div class="bf"><div><b>Linha</b>que dura lavagem após lavagem</div><div><b>Prévia</b>você aprova antes de bordar</div><div><b>1 a 1</b>conferência de cada peça</div></div>
-</div></section>
-
-<section class="s grid"><div class="w">
- <span class="eb rv">Comparativo</span>
- <h2 class="t rv">Por que fechar <i>com a Krates.</i></h2>
- <div class="cmp rv">
-  <div class="l"><span></span><span>Krates</span><span>Estamparia comum</span></div>
-  <div class="l"><span>Pedido mínimo</span><span>3 peças</span><span>10 a 20 peças</span></div>
-  <div class="l"><span>Logo</span><span>Bordada em linha</span><span>Tinta que descasca</span></div>
-  <div class="l"><span>Arte</span><span>Você aprova antes</span><span>Vê só na entrega</span></div>
-  <div class="l"><span>Pagamento</span><span>Sinal e o resto na entrega</span><span>Tudo adiantado</span></div>
-  <div class="l"><span>Nota fiscal</span><span>Sempre</span><span>Às vezes</span></div>
+<section class="fim" id="kx-fim"><div class="w">
+ <img class="k" src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_cream.png" alt="">
+ <div class="nm">KRATES</div>
+ <h3>Como fazer o seu pedido</h3>
+ <div class="steps">
+  <div class="st"><b>1</b><h4>Escolha o código</h4><p>Anote o código do produto (ex.: KR-B01), a cor e as quantidades.</p></div>
+  <div class="st"><b>2</b><h4>Envie a sua logo</h4><p>No WhatsApp. Foto ou print serve: a gente prepara para o bordado.</p></div>
+  <div class="st"><b>3</b><h4>Aprove a prévia</h4><p>Você vê como fica e aprova. Paga o sinal e a produção começa.</p></div>
+  <div class="st"><b>4</b><h4>Receba</h4><p>Em até 5 dias úteis. Retira em Guarulhos ou recebe em todo o Brasil.</p></div>
  </div>
-</div></section>
-
-<section class="s" id="kx-cli" style="padding-top:20px"><div class="w">
- <span class="eb rv">Clientes</span>
- <h2 class="t rv">Quem já <i>veste Krates.</i></h2>
- <p class="lead rv">Pedidos reais, saindo da nossa produção.</p>
- <div class="vid rv"><video id="kx-video" src="https://res.cloudinary.com/knhchpqr/video/upload/v1794350071/site/krates_clientes_som.mp4" poster="https://res.cloudinary.com/knhchpqr/image/upload/v1794348820/site/krates_clientes_poster.jpg" muted playsinline loop preload="none"></video><button type="button" class="som" id="kx-som">Ativar som</button></div>
- <div class="cli rv"><span>Churras Express</span><span>Dxis Transportes</span><span>Heliston</span><span>OPES</span></div>
-</div></section>
-
-<section class="s grid" id="kx-como"><div class="w">
- <span class="eb rv">Como funciona</span>
- <h2 class="t rv">Simples <i>assim.</i></h2>
- <div class="passos">
-  <div class="pa rv"><div class="n">1</div><h3>Escolha</h3><p>A peça, a cor e quantas precisa. Se tiver o código do catálogo, melhor ainda.</p></div>
-  <div class="pa rv d1"><div class="n">2</div><h3>Mande a logo</h3><p>Pelo WhatsApp. Foto ou print serve: a gente prepara para o bordado.</p></div>
-  <div class="pa rv d2"><div class="n">3</div><h3>Aprove a prévia</h3><p>Você vê como vai ficar e aprova. Paga o sinal e a produção começa.</p></div>
-  <div class="pa rv d3"><div class="n">4</div><h3>Receba</h3><p>Em até 5 dias úteis. Retira em Guarulhos ou recebe em todo o Brasil.</p></div>
+ <div class="cbox">
+  <div><small>WHATSAPP</small><div>(11) 99589-9456</div></div>
+  <div><small>INSTAGRAM</small><div>@kratesbr</div></div>
+  <div><small>SITE</small><div>krates.com.br</div></div>
+  <div><small>ATENDIMENTO</small><div>Seg. a sex., 8h às 20h</div></div>
  </div>
- <div class="gar rv" style="margin-top:22px"><svg viewBox="0 0 48 48"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path d="M16 24l6 6 11-12"/></svg><div><h3>Ficou diferente da arte? A gente refaz.</h3><p>Você aprova a prévia antes de bordar. Se a peça sair diferente do aprovado, refazemos sem custo.</p></div></div>
+ <a class="btn bwa" data-wa="Olá, Krates! Quero um orçamento com a logo da minha empresa." href="#"><svg class="wa"><use href="#kx-wa"/></svg>Chamar no WhatsApp</a><br>
+ <a class="dl" href="https://rvcvendas26-del.github.io/despacho/ks27/Catalogo-Krates-2027.pdf" target="_blank" rel="noopener">Baixar o catálogo completo em PDF</a>
 </div></section>
 
-<section class="s" id="kx-faq" style="padding-top:30px"><div class="w">
- <span class="eb rv">Perguntas</span>
- <h2 class="t rv">Dúvidas.</h2>
- <div class="faq rv">
-  <details open><summary>Quanto custa?</summary><p>Depende da peça, da quantidade e de onde vai a logo. O bordado no peito já vem incluso, e quanto mais peças, menor o preço de cada uma. Chama no WhatsApp que passamos o valor na hora.</p></details>
-  <details><summary>Qual o pedido mínimo?</summary><p>No bordado, 3 peças, podendo misturar tamanhos. Para estampa colorida (DTF ou silk), a partir de 5 peças.</p></details>
-  <details><summary>Em quanto tempo fica pronto?</summary><p>Em até 5 dias úteis depois que você aprova a arte. Pedidos grandes têm o prazo combinado no orçamento.</p></details>
-  <details><summary>Como funciona o pagamento?</summary><p>Você paga um sinal para começar e o restante na retirada ou quando o pedido sai para entrega. Pix ou link de pagamento.</p></details>
-  <details><summary>Não tenho o arquivo da logo.</summary><p>Manda uma foto ou print. A gente redesenha para o bordado e te mostra a prévia antes de produzir.</p></details>
-  <details><summary>Dá para bordar um nome em cada peça?</summary><p>Dá. Nome, apelido ou função em cada peça do pedido.</p></details>
-  <details><summary>Vocês entregam fora de Guarulhos?</summary><p>Sim, enviamos para todo o Brasil. Em Guarulhos você também pode retirar.</p></details>
- </div>
-</div></section>
-
-<section class="fim" id="kx-fim"><img class="sw" src="https://rvcvendas26-del.github.io/despacho/ks27/img/k_cream.png" alt=""><div class="w" style="position:relative">
- <span class="eb" style="color:#cdb898">Atendimento seg. a sex., 8h às 20h</span>
- <h2 class="t rv">Manda a sua logo agora.<br><i>O orçamento sai hoje.</i></h2>
- <p class="lead rv">Fora do horário, deixa a mensagem que respondemos assim que abrir.</p>
- <a class="btn bwa rv" data-wa="Olá, Krates! Quero um orçamento com a logo da minha empresa." href="#"><svg class="wa"><use href="#kx-wa"/></svg>Chamar no WhatsApp</a>
-</div></section>
-
-<footer><div class="w">
- <span>KRATES · Bordado e personalizados · Guarulhos/SP</span>
- <span>WhatsApp (11) 99589-9456 · @kratesbr</span>
- <span>RVC VENDAS LTDA · CNPJ 66.927.529/0001-63</span>
-</div></footer>
-
-<div class="fixo" id="kx-fixo"><a class="btn bwa" data-wa="Olá, Krates! Quero um orçamento." href="#"><svg class="wa"><use href="#kx-wa"/></svg>Pedir orçamento no WhatsApp</a></div>
+<footer><div class="w"><span>KRATES · Bordado e personalizados · Guarulhos/SP</span><span>RVC VENDAS LTDA · CNPJ 66.927.529/0001-63</span></div></footer>
+<div class="fixo esc" id="kx-fixo"><a class="btn bwa" data-wa="Olá, Krates! Quero um orçamento." href="#"><svg class="wa"><use href="#kx-wa"/></svg>Orçamento no WhatsApp</a></div>
 </div>
 
 <script>
@@ -366,50 +236,42 @@ function $(i){return document.getElementById(i)}
 function wa(t){return 'https://wa.me/'+FONE+'?text='+encodeURIComponent(t)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ev(n){try{if(window.gtag)gtag('event',n)}catch(e){}}
-kx.querySelectorAll('[data-wa]').forEach(function(a){a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
-
-/* abertura */
-var it=$('kx-intro');
-if(reduz||sessionStorage.getItem('kxIntro')){it.classList.add('fim')}else{try{sessionStorage.setItem('kxIntro','1')}catch(e){}setTimeout(function(){it.classList.add('fim')},2400)}
-if(it.classList.contains('fim'))kx.querySelectorAll('.hero h1 .ln span').forEach(function(s,i){s.style.animationDelay=(.1+i*.12)+'s'});
-
-/* coleções */
 var COLS=[
- {id:'bones',t:'Bonés',img:'gpt_bones',h:'O boné que vira vitrine da sua marca.',d:'Bordado frontal com relevo, aba curva e ajuste traseiro. Para equipes, eventos, brindes ou com as suas iniciais.',ch:['Bordado','Tamanho único','Ajustável'],it:[
+ {t:'Bonés',s:'DAD HAT · TRUCKER',img:'gpt_bones',h:'O boné que vira <i>vitrine</i> da sua marca.',d:'Bordado frontal com relevo, aba curva e ajuste traseiro. Para equipes, eventos, brindes ou com as suas iniciais.',ch:['Bordado','Tamanho único','Ajustável'],it:[
   ['KR-B01','Boné Dad Hat com Sua Logo','Algodão lavado, aba curva, logo bordada na frente.','p_B01'],
   ['KR-B02','Boné Trucker com Sua Logo','Frente estruturada e tela traseira respirável.','p_B02'],
-  ['KR-B03','Dad Hat Iniciais','Monograma de 2 letras entrelaçadas.','p_B03'],
+  ['KR-B03','Dad Hat Iniciais','Monograma de 2 letras entrelaçadas. Presente perfeito.','p_B03'],
   ['KR-B04','Trucker Iniciais','Suas iniciais em monograma bordado.','p_B04'],
   ['KR-B05','Linha Corrida & Frases','Run Club, 42K, 21K, 10K, Finisher e mais.','p_B05']]},
- {id:'camisetas',t:'Camisetas & Polos',img:'gpt_camisetas',h:'Uniforme que a equipe tem orgulho de vestir.',d:'Peças encorpadas com a sua logo bordada no peito. Estampa em DTF em kits a partir de 5 peças.',ch:['P ao GG','Bordado','Várias cores'],it:[
+ {t:'Camisetas & Polos',s:'BORDADO NO PEITO',img:'gpt_camisetas',inv:1,h:'Uniforme que a equipe tem <i>orgulho</i> de vestir.',d:'Peças encorpadas com a sua logo bordada no peito. Estampa em DTF em kits a partir de 5 peças.',ch:['P ao GG','Bordado','Várias cores'],it:[
   ['KR-C01','Camiseta Algodão Prime','Malha premium encorpada, logo bordada no peito.','p_C01'],
-  ['KR-P01','Polo Piquet Masculina','Piquet com gola e logo bordada no peito.','p_P01'],
-  ['KR-P02','Polo Baby Look','Modelagem feminina para clínicas, salões e lojas.','p_P02'],
   ['KR-C02','Camiseta Oversized','Caimento amplo com nome, frase ou logo no peito.','p_C02'],
-  ['KR-C03','Camiseta Manga Longa','100% algodão, logo em bordado ou estampa.','p_C03']]},
- {id:'moletons',t:'Moletons',img:'gpt_moletom',h:'Conforto com a sua marca no peito.',d:'Moletons de toque macio para equipes, eventos e coleções de inverno.',ch:['P ao GG','Bordado'],it:[
+  ['KR-C03','Camiseta Manga Longa','100% algodão, logo em bordado ou estampa.','p_C03'],
+  ['KR-P01','Polo Piquet Masculina','Piquet com gola e logo bordada no peito.','p_P01'],
+  ['KR-P02','Polo Baby Look','Modelagem feminina para clínicas, salões e lojas.','p_P02']]},
+ {t:'Moletons',s:'CANGURU · CARECA',img:'gpt_moletom',h:'Conforto com a sua <i>marca</i> no peito.',d:'Moletons de toque macio para equipes, eventos e coleções de inverno.',ch:['P ao GG','Bordado'],it:[
   ['KR-M01','Moletom Canguru','Com capuz e bolso frontal, logo bordada no peito.','gpt_moletom'],
   ['KR-M02','Moletom Careca','Gola redonda, visual limpo, logo bordada no peito.','gpt_moletom']]},
- {id:'toalhas',t:'Toalhas',img:'gpt_toalhas',h:'Toalhas bordadas que viram assinatura.',d:'Algodão aveludado com bordado na faixa do barrado. Com a logo da empresa para barbearias, salões, spas e clínicas, ou com nome e iniciais para casa e presentes.',ch:['Lavabo 30×45','Rosto 50×80','Banho 70×140'],it:[
+ {t:'Toalhas',s:'LAVABO · ROSTO · BANHO',img:'gpt_toalhas',inv:1,h:'Toalhas bordadas que viram <i>assinatura.</i>',d:'Algodão aveludado com bordado no barrado. Com a logo da empresa para barbearias, salões, spas e clínicas, ou com nome e iniciais para casa e presentes.',ch:['Lavabo 30×45','Rosto 50×80','Banho 70×140'],it:[
   ['KR-T01','Lavabo com Sua Logo','Kits de 3 e 5 toalhas 30×45 com a logo.','raw_tlav'],
   ['KR-T02','Rosto com Sua Logo','Kits de 3 e 5 toalhas 50×80.','raw_trosto'],
   ['KR-T03','Lavabo com Iniciais','Toalhinha 30×45 com monograma.','raw_toalha_ini'],
   ['KR-T04','Rosto & Banho com Nome','Nome em letra cursiva, avulsa ou kit.','raw_banho_nome'],
   ['KR-T05','Kit Casal','Monograma do casal + nomes.','raw_casal'],
   ['KR-T06','Academia com Nome','Toalhinha 30×45 para treino.','raw_academia']]},
- {id:'casa',t:'Casa & Tapetes',img:'raw_lar',h:'Presentes que ficam para sempre.',d:'Artes prontas para casa e presente e tapetes 100% algodão com iniciais, nome ou logo.',ch:['Bordado fixo','Tapete 45×70'],it:[
+ {t:'Casa & Presentes',s:'TAPETES · BORDADO FIXO',img:'raw_lar',h:'Presentes que ficam <i>para sempre.</i>',d:'Artes prontas para casa e presente e tapetes 100% algodão com iniciais, nome ou logo.',ch:['Bordado fixo','Tapete 45×70'],it:[
   ['KR-T07','Linha Bordado Fixo','“Lar doce lar”, “Deus abençoe este lar”, “Paz”.','raw_lar'],
   ['KR-T08','Monograma com Guirlanda','Uma inicial dentro de guirlanda. Você escolhe a letra.','raw_mono'],
   ['KR-A01','Tapete com Iniciais','Tapete 45×70 com monograma bordado.','raw_tapete'],
   ['KR-A02','Tapete com Nome ou Logo','Nome da família ou a logo da sua empresa.','raw_tapnome']]}
 ];
-var tabs=$('kx-tabs'),box=$('kx-cols');
-tabs.innerHTML=COLS.map(function(c,i){return '<button class="tab" role="tab" aria-selected="'+(i?'false':'true')+'" data-c="'+c.id+'">'+esc(c.t)+'</button>'}).join('');
-box.innerHTML=COLS.map(function(c,i){return '<div class="col'+(i?'':' on')+'" id="kx-c-'+c.id+'" role="tabpanel"><div class="ban"><div class="im"><img loading="lazy" src="'+IM+c.img+'.webp" alt="'+esc(c.t)+'"></div><div><h3>'+esc(c.h)+'</h3><p class="lead" style="font-size:16px">'+esc(c.d)+'</p><div class="chips">'+c.ch.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</div></div></div><div class="cards">'+c.it.map(function(p){return '<article class="cd"><div class="ft"><img loading="lazy" src="'+IM+p[3]+'.webp" alt="'+esc(p[1])+'"><span class="code">'+p[0]+'</span></div><div class="in"><h4>'+esc(p[1])+'</h4><p>'+esc(p[2])+'</p><a target="_blank" rel="noopener" href="'+wa('Olá, Krates! Quero orçamento do '+p[0]+' ('+p[1]+').')+'"><svg><use href="#kx-wa"/></svg>Pedir '+p[0]+'</a></div></article>'}).join('')+'</div></div>'}).join('');
-tabs.addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;[].forEach.call(tabs.children,function(x){x.setAttribute('aria-selected',x===b)});[].forEach.call(box.children,function(x){x.classList.toggle('on',x.id==='kx-c-'+b.dataset.c)});ev('colecao_'+b.dataset.c);tilt()});
-
-/* orçamento em 3 toques */
-var Q1=[{t:'Polo',v:'polo piquet',img:IM+'p_P01.webp'},{t:'Camiseta',v:'camiseta de algodão',img:IM+'p_C01.webp'},{t:'Moletom',v:'moletom',img:IM+'gpt_moletom.webp'},{t:'Boné',v:'boné',img:IM+'p_B01.webp'},{t:'Toalha',v:'toalha com logo',img:IM+'raw_trosto.webp'},{t:'Outro',v:'outro produto (vou explicar)',img:IM+'gpt_capa.webp'}];
+var K=IM+'k_cream.png',KB=IM+'k_black.png';
+$('kx-cols').innerHTML=COLS.map(function(c){return '<div class="head"><div class="w"><h2>'+esc(c.t)+'<small>'+c.s+'</small></h2><img src="'+K+'" alt=""></div></div>'+
+ '<section class="pg grid"><div class="w"><div class="ban'+(c.inv?' inv':'')+'"><div class="im"><img loading="lazy" src="'+IM+c.img+'.webp" alt="'+esc(c.t)+'"></div><div><h3>'+c.h+'</h3><p>'+esc(c.d)+'</p><div class="chips">'+c.ch.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</div></div></div>'+
+ '<div class="cards" style="--n:'+c.it.length+'">'+c.it.map(function(p,i){return '<article class="cd" style="transition-delay:'+(i%4*.08)+'s"><div class="ft"><img loading="lazy" src="'+IM+p[3]+'.webp" alt="'+esc(p[1])+'"></div><div class="in"><span class="code">'+p[0]+'</span><h4>'+esc(p[1])+'</h4><p>'+esc(p[2])+'</p><a target="_blank" rel="noopener" href="'+wa('Olá, Krates! Quero orçamento do '+p[0]+' ('+p[1]+').')+'"><svg><use href="#kx-wa"/></svg>Pedir '+p[0]+'</a></div></article>'}).join('')+'</div>'+
+ '<div class="div"><i></i><img src="'+KB+'" alt=""><i></i></div></div></section>'}).join('');
+kx.querySelectorAll('[data-wa]').forEach(function(a){a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+var Q1=[{t:'Polo',v:'polo piquet',img:IM+'p_P01.webp'},{t:'Camiseta',v:'camiseta',img:IM+'p_C01.webp'},{t:'Moletom',v:'moletom',img:IM+'gpt_moletom.webp'},{t:'Boné',v:'boné',img:IM+'p_B01.webp'},{t:'Toalha',v:'toalha com logo',img:IM+'raw_trosto.webp'},{t:'Outro',v:'outro produto (vou explicar)',img:IM+'gpt_capa.webp'}];
 var Q2=[{t:'3 a 9',s:'pequeno',v:'3 a 9 peças'},{t:'10 a 20',s:'mais pedido',v:'10 a 20 peças'},{t:'21 a 50',s:'preço menor',v:'21 a 50 peças'},{t:'50+',s:'melhor preço',v:'mais de 50 peças'}];
 var Q3=[{t:'Bordado',s:'mais durável',v:'bordado'},{t:'Estampa',s:'colorida',v:'estampa colorida'},{t:'Não sei',s:'me ajudem',v:'ainda não sei (quero indicação)'}];
 var e3={};
@@ -418,38 +280,19 @@ function monta(bx,lista,ch){$(bx).innerHTML='';lista.forEach(function(o){var b=d
  b.onclick=function(){[].forEach.call($(bx).children,function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');e3[ch]=o.v;atual()};$(bx).appendChild(b)})}
 function atual(){var n=['a','b','c'].filter(function(k){return e3[k]}).length;$('kx-bar').style.setProperty('--p',(n/3*100)+'%');$('kx-etaTxt').textContent=n+' DE 3';
  var b=$('kx-orcBtn');if(n<3){b.setAttribute('aria-disabled','true');$('kx-orcTxt').textContent=n?'Falta '+(3-n)+(3-n>1?' opções':' opção'):'Escolha as 3 opções';return}
- b.removeAttribute('aria-disabled');$('kx-orcTxt').textContent='Receber meu orçamento no WhatsApp';
+ b.removeAttribute('aria-disabled');$('kx-orcTxt').textContent='Receber orçamento no WhatsApp';
  b.href=wa('Olá, Krates! Quero um orçamento:\n• Peça: '+e3.a+'\n• Quantidade: '+e3.b+'\n• Logo: '+e3.c+'\n\nVou mandar a logo aqui.');
  if(!atual.ok){atual.ok=1;ev('orcamento_completo')}}
 monta('kx-q1',Q1,'a');monta('kx-q2',Q2,'b');monta('kx-q3',Q3,'c');
-
-/* rolagem suave */
-kx.querySelectorAll('a[href^="#kx"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(!el)return;e.preventDefault();scrollTo({top:el.getBoundingClientRect().top+scrollY-20,behavior:reduz?'auto':'smooth'})})});
-
-/* vídeo */
-var v=$('kx-video');$('kx-som').onclick=function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play().catch(function(){})}this.textContent=v.muted?'Ativar som':'Desligar som'};
-
-/* contagem */
-function conta(el){var n=+el.dataset.n,p=el.dataset.p||'',s=el.dataset.s||'',t0=null;function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/1300,1);el.textContent=p+Math.round(n*(1-Math.pow(1-k,3)))+s;if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
-
-/* aparições */
-if('IntersectionObserver' in window){
- var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');var b=e.target.querySelector('[data-n]');if(b&&!reduz)conta(b);else if(b)b.textContent=(b.dataset.p||'')+b.dataset.n+(b.dataset.s||'');obs.unobserve(e.target)}})},{threshold:.15});
- kx.querySelectorAll('.rv').forEach(function(n){obs.observe(n)});
- new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('on')})},{threshold:.3}).observe($('kx-bord'));
- new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!reduz){v.preload='auto';v.play().catch(function(){})}else v.pause()})},{threshold:.35}).observe(v);
- var fx=$('kx-fixo'),vis=new Set();var fo=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?vis.add(e.target):vis.delete(e.target)});fx.classList.toggle('esc',vis.size>0)},{threshold:.15});
- ['kx-hero','kx-orc','kx-fim'].forEach(function(i){fo.observe($(i))});
-}else{kx.querySelectorAll('.rv').forEach(function(n){n.classList.add('on')});$('kx-bord').classList.add('on')}
-
-/* parallax da bordadeira */
-var bg=$('kx-bordbg'),sec=$('kx-bord');
-if(!reduz){addEventListener('scroll',function(){var r=sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;bg.style.transform='translateY('+((r.top/innerHeight)*-60)+'px)'},{passive:true})}
-
-/* inclinação 3D dos cards */
-function tilt(){if(reduz||matchMedia('(hover:none)').matches)return;kx.querySelectorAll('.cd').forEach(function(c){if(c.dataset.t)return;c.dataset.t=1;
- c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(800px) rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg) translateY(-4px)'});
- c.addEventListener('pointerleave',function(){c.style.transform=''})})}
-tilt();
+kx.querySelectorAll('a[href^="#kx"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(!el)return;e.preventDefault();scrollTo({top:el.getBoundingClientRect().top+scrollY,behavior:reduz?'auto':'smooth'})})});
+var alvos=kx.querySelectorAll('.head,.ban,.cd,.div,.st');
+if('IntersectionObserver' in window&&!reduz){
+ var ob=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');ob.unobserve(e.target)}})},{threshold:.15});
+ alvos.forEach(function(n){ob.observe(n)});
+ var fx=$('kx-fixo'),vis=new Set();var fo=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?vis.add(e.target):vis.delete(e.target)});fx.classList.toggle('esc',vis.size>0)},{threshold:.1});
+ [$('kx-capa'),$('kx-orcpg'),$('kx-fim')].forEach(function(n){fo.observe(n)});
+}else{alvos.forEach(function(n){n.classList.add('on')});$('kx-fixo').classList.remove('esc')}
+var foto=kx.querySelector('.capa .foto');
+if(!reduz)addEventListener('scroll',function(){var y=scrollY;if(y<innerHeight)foto.style.backgroundPositionY='calc(62% + '+(y*.25)+'px)'},{passive:true});
 })();
 </script>
