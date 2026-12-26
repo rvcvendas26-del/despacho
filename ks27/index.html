@@ -424,17 +424,17 @@ var CAPS=[
  {t:'Linha de roupa',d:'Camisetas, polos e moletons com a sua logo bordada no peito.',it:[
   ['Camiseta Algodão Prime','Malha premium encorpada','p_C01'],['Camiseta Oversized','Caimento amplo','p_C02'],['Camiseta Manga Longa','100% algodão','p_C03'],
   ['Polo Piquet Masculina','Gola e logo bordada no peito','p_P01'],['Polo Baby Look','Modelagem feminina','p_P02'],
-  ['Moletom Canguru','Capuz e bolso frontal',''],['Moletom Careca','Gola redonda','']]},
+  ['Moletom Canguru','Capuz e bolso frontal','p_M01'],['Moletom Careca','Gola redonda','p_M02']]},
  {t:'Bonés',d:'Dad hat e trucker com bordado frontal.',it:[
   ['Boné Dad Hat com Sua Logo','Algodão lavado, aba curva','p_B01'],['Boné Trucker com Sua Logo','Frente estruturada, tela atrás','p_B02'],
   ['Dad Hat com Iniciais','Monograma de 2 letras','p_B03'],['Trucker com Iniciais','Suas iniciais bordadas','p_B04'],['Linha Corrida & Frases','Run Club, 42K, 21K, Finisher','p_B05']]},
  {t:'Brindes',d:'Toalhas, tapetes e presentes bordados.',it:[
-  ['Toalha Lavabo com Sua Logo','Kits de 3 e 5 · 30×45',''],['Toalha de Rosto com Sua Logo','Kits de 3 e 5 · 50×80',''],['Toalha Lavabo com Iniciais','Monograma · 30×45',''],
-  ['Toalha Rosto & Banho com Nome','Nome em letra cursiva',''],['Kit Casal','Monograma do casal + nomes',''],['Toalhinha Academia com Nome','30×45 para treino',''],
-  ['Linha Bordado Fixo','Lar doce lar, Paz e mais',''],['Monograma com Guirlanda','Você escolhe a letra',''],['Tapete com Iniciais','45×70, 100% algodão',''],['Tapete com Nome ou Logo','Família ou empresa','']]}];
+  ['Toalha Lavabo com Sua Logo','Kits de 3 e 5 · 30×45','p_T01'],['Toalha de Rosto com Sua Logo','Kits de 3 e 5 · 50×80','p_T02'],['Toalha Lavabo com Iniciais','Monograma · 30×45','p_T03'],
+  ['Toalha Rosto & Banho com Nome','Nome em letra cursiva','p_T04'],['Kit Casal','Monograma do casal + nomes','p_T05'],['Toalhinha Academia com Nome','30×45 para treino','p_T06'],
+  ['Linha Bordado Fixo','Lar doce lar, Paz e mais','p_T07'],['Monograma com Guirlanda','Você escolhe a letra','p_T08'],['Tapete com Iniciais','45×70, 100% algodão','p_A01'],['Tapete com Nome ou Logo','Família ou empresa','p_A02']]}];
 
 /* hero: card 3D com troca de peças */
-var H=[];CAPS.forEach(function(c){c.it.forEach(function(p){if(p[2])H.push([c.t,p[0],p[2]])})});
+var H=[];CAPS.forEach(function(c){if(c.t==='Brindes')return;c.it.forEach(function(p){if(p[2])H.push([c.t,p[0],p[2]])})});
 var hb=$('kx-hero-imgs'),hpg=$('kx-hpg'),hi=0;
 H.forEach(function(p){var im=new Image();im.alt=p[1];im.src=IM+p[2]+'.webp';hb.appendChild(im);hpg.appendChild(document.createElement('i'))});
 function mostra(i){[].forEach.call(hb.children,function(c,j){c.classList.toggle('on',j===i)});[].forEach.call(hpg.children,function(c,j){c.classList.remove('on');if(j===i){void c.offsetWidth;c.classList.add('on')}});$('kx-hn').textContent=H[i][1];$('kx-hc').textContent=H[i][0]}
